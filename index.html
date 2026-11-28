@@ -372,7 +372,7 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 <p class="status" id="st">Dokunduğun yere nota eklenir.</p>
 </section>
 <div class="panel" style="margin-top:12px">
-<div class="row"><input id="nm" maxlength="40" placeholder="Parça adı" style="flex:1;min-width:140px" type="text"/><button class="primary" onclick="saveSc()">Kaydet</button><button onclick="exportMidi()">MIDI indir</button></div>
+<div class="row"><input id="nm" maxlength="40" placeholder="Parça adı" style="flex:1;min-width:140px" type="text"/><button class="primary" onclick="saveSc()">Kaydet</button><button onclick="exportMidi()">MIDI indir</button><button onclick="$('midiIn').click()" type="button">MIDI içe aktar</button><input accept=".mid,.midi,audio/midi,audio/x-midi" hidden id="midiIn" type="file"/></div>
 <div class="lst" id="lst"></div>
 </div>
 </main>
@@ -634,7 +634,10 @@ function getNoise(){
 function voice(m,len,t,vel,dest,prof){
  const pn=prof==='piano',f=freq(m);
  if(pn){
-  const pk=.5*vel,tau=Math.max(.18,1-f/1800),att=.006,sus=.22,rel=.1,end=t+len+rel*8;
+  // Pes piyano notalarında telefon/hoparlörlerin düşük frekans hassasiyetini
+  // dengelemek için yalnızca genlik telafisi uygula; perde ve harmonik yapı değişmez.
+  const lowComp=Math.min(1.9,Math.max(1,Math.pow(220/Math.max(55,f),.5)));
+  const pk=Math.min(.92,.5*vel*lowComp),tau=Math.max(.18,1-f/1800),att=.006,sus=.22,rel=.1,end=t+len+rel*8;
   const out=ctx.createGain(),o=ctx.createOscillator();
   out.gain.setValueAtTime(0,t);
   out.gain.linearRampToValueAtTime(pk,t+att);
@@ -680,10 +683,18 @@ function voice(m,len,t,vel,dest,prof){
   src.start(t);src.stop(t+.2);
  }
 }
+function voiceProfileForLayer(k){
+ const layer=layers[k];
+ // Fa anahtarlı ikinci katman: ayrı bir bas enstrümanı değil,
+ // aynı piyano tınısı; peslik yalnızca notanın MIDI frekansından gelir.
+ if(k===1&&layer?.clef==='F')return 'piano';
+ return layer?.voice||'flute';
+}
 function beep(m,len,w=0,k){
  const dest=(k!=null&&lgs[k])||outNode||getBus();
  if(ctx.state==='suspended')ctx.resume();
- voice(m,len,ctx.currentTime+w,k==null?(layers[L].vol??100)/100:1,dest,layers[k==null?L:k]?.voice);
+ const index=k==null?L:k;
+ voice(m,len,ctx.currentTime+w,k==null?(layers[L].vol??100)/100:1,dest,voiceProfileForLayer(index));
 }
 function metroClick(w=0,accent=false){
  const t=ctx.currentTime+w,dest=mNode||getDry();
@@ -739,7 +750,7 @@ function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;$('voiceP
 function layerUI(){
  syncVoiceUI();
  $('lyr').textContent='Katman: '+(L+1)+'/2';
- $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas)':'Sol');
+ $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas'+(L===1?' · Bas piyano':'')+')':'Sol');
  {const v=layers[L].vol??100;$('vol').value=v;$('vv').textContent='%'+v;$('vt').textContent='Ses seviyesi (Katman '+(L+1)+')';[50,75,100].forEach(n=>$('vol'+n).setAttribute('aria-pressed',String(v===n)))}
  oct=layers[L].clef==='F'?3:4;ui();
 }
@@ -871,7 +882,7 @@ function prompterPlayNote(m,len,layerIndex,when=0){
  if(velocity<=0)return;
  let dest=ensurePrompterBus();
  if(prompterState.audioScope==='all'&&ctx.createStereoPanner&&layers.every(l=>l.ev.length)){const pn=ctx.createStereoPanner();pn.pan.value=layerIndex?.18:-.18;pn.connect(dest);dest=pn}
- voice(m,Math.max(.04,len),Math.max(ctx.currentTime,when),velocity,dest,layer?.voice);
+ voice(m,Math.max(.04,len),Math.max(ctx.currentTime,when),velocity,dest,voiceProfileForLayer(layerIndex));
 }
 function resetPrompterAudio(){
  prompterState.audioStream=prompterState.audioEnabled
@@ -1157,7 +1168,9 @@ function prompterStaffSvg(n,small=false,restMode=prompterState.restMode){
   if(n.isRest){if(restMode!=='text'){if(n.duration===1){const k=step/10;s+=`<path d="${qRestD(w/2,mid-2*step+.8*step,k)}" fill="none" stroke="var(--ink)" stroke-width="${(2.4*k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`}else s+=`<text x="${w/2}" y="${mid+9}" text-anchor="middle" font-size="${small?23:46}" fill="var(--ink)">𝄽</text>`}}
   else{
    const y=mid+2*step-(n.note.d-baseD)*(step/2),x=w*(small?.66:.63),fill=n.duration<=1?'var(--ink)':'var(--card)';
-   if(n.note.d-baseD>4||n.note.d-baseD<0){const ledgerY=mid+2*step-Math.floor((n.note.d-baseD)/2)*step;s+=`<line x1="${x-17}" x2="${x+17}" y1="${ledgerY}" y2="${ledgerY}" stroke="var(--ink)" stroke-width="1.5"/>`}
+   const staffStep=n.note.d-baseD;
+   for(let q=-2;q>=staffStep;q-=2){const ledgerY=mid+2*step-q*step/2;s+=`<line x1="${x-17}" x2="${x+17}" y1="${ledgerY}" y2="${ledgerY}" stroke="var(--ink)" stroke-width="1.5"/>`}
+   for(let q=10;q<=staffStep;q+=2){const ledgerY=mid+2*step-q*step/2;s+=`<line x1="${x-17}" x2="${x+17}" y1="${ledgerY}" y2="${ledgerY}" stroke="var(--ink)" stroke-width="1.5"/>`}
    s+=`<ellipse cx="${x}" cy="${y}" rx="${small?7:13}" ry="${small?5:9}" transform="rotate(-20 ${x} ${y})" fill="${fill}" stroke="var(--ink)" stroke-width="${small?1.3:2}"/>`;
    if(n.note.a){s+=`<text x="${x-30}" y="${y+5}" font-size="${small?15:28}" fill="var(--ink)">${n.note.a>0?'♯':'♭'}</text>`}
   }
@@ -1455,7 +1468,7 @@ async function doSave(name,id){
  }catch(e){$('st').textContent='Kaydedilemedi: bu tarayıcıda kayıt kullanılamıyor.'}
  loadList();
 }
-function openSc(id){const r=saved.find(x=>x.id===id);if(!r)return;snap();prompterState.pausedBeat=0;prompterState.startBeat=0;prompterState.loopEnabled=false;prompterState.loopStart=0;prompterState.loopEnd=0;if(r.prompter)Object.assign(prompterState,r.prompter);prompterState.pausedBeat=0;prompterState.startBeat=0;layers=JSON.parse(JSON.stringify(r.l||[{ev:r.ev||[],clef:'G'},{ev:[],clef:'F'}]));L=0;ev=layers[0].ev;layerUI();hmSync();$('bpm').value=r.bpm||100;$('bv').textContent=$('bpm').value;$('nm').value=r.name;sel.clear();cur=null;render();$('st').textContent='“'+r.name+'” açıldı.'}
+function openSc(id){const r=saved.find(x=>x.id===id);if(!r)return;snap();prompterState.pausedBeat=0;prompterState.startBeat=0;prompterState.loopEnabled=false;prompterState.loopStart=0;prompterState.loopEnd=0;if(r.prompter)Object.assign(prompterState,r.prompter);prompterState.pausedBeat=0;prompterState.startBeat=0;layers=JSON.parse(JSON.stringify(r.l||[{ev:r.ev||[],clef:'G'},{ev:[],clef:'F'}]));if(r.preset)layers.forEach(l=>l.voice='piano');L=0;ev=layers[0].ev;layerUI();hmSync();$('bpm').value=r.bpm||100;$('bv').textContent=$('bpm').value;$('nm').value=r.name;sel.clear();cur=null;render();$('st').textContent='“'+r.name+'” açıldı.'}
 async function delSc(id){try{if(store)await store.doc(id).delete();else localStorage.setItem('porte.scores',JSON.stringify(saved.filter(x=>x.id!==id&&!x.preset)))}catch(e){}loadList()}
 function showList(){
  const box=$('lst');box.innerHTML='';
@@ -1597,12 +1610,91 @@ document.addEventListener('keydown',e=>{
 $('voiceProfile').addEventListener('change',e=>{layers[0].voice=e.target.value==='piano'?'piano':'flute';if(!playing){try{beep(72,.6)}catch(err){}}});
 layerUI();render();initStore();
 
+/* ===== MIDI İÇE AKTARMA (harici kütüphane yok, çevrimdışı çalışır) ===== */
+function parseSMF(buf){
+ const d=new DataView(buf),u8=new Uint8Array(buf);let p=0;
+ const str=n=>{let r='';for(let i=0;i<n;i++)r+=String.fromCharCode(u8[p+i]);p+=n;return r};
+ if(buf.byteLength<14||str(4)!=='MThd')throw new Error('MThd');
+ p=8;const ntrk=d.getUint16(10),div=d.getUint16(12);p=14;
+ if(div&0x8000)throw new Error('SMPTE');
+ const notes=[];let tempo=0,tempoAt=Infinity;
+ for(let t=0;t<ntrk&&p+8<=buf.byteLength;t++){
+  const id=str(4),len=d.getUint32(p);p+=4;const end=Math.min(buf.byteLength,p+len);
+  if(id!=='MTrk'){p=end;continue}
+  let tick=0,run=0;const open={};
+  const vlq=()=>{let v=0,b;do{b=u8[p++];v=(v<<7)|(b&127)}while(b&128&&p<end);return v};
+  while(p<end){
+   tick+=vlq();let st=u8[p];
+   if(st>=0x80){p++;if(st<0xF0)run=st}else st=run;
+   if(st===0xFF){const ty=u8[p++],l=vlq();if(ty===0x51&&l===3&&tick<tempoAt){tempoAt=tick;tempo=(u8[p]<<16)|(u8[p+1]<<8)|u8[p+2]}p+=l}
+   else if(st===0xF0||st===0xF7){p+=vlq()}
+   else{
+    const k=st>>4,ch=st&15,a=u8[p++],b=(k===0xC||k===0xD)?0:u8[p++];
+    if(ch===9)continue; // perküsyon kanalı atlanır
+    const key=ch*128+a;
+    if(k===0x9&&b>0)(open[key]=open[key]||[]).push(tick);
+    else if(k===0x8||(k===0x9&&b===0)){const q=open[key];if(q&&q.length)notes.push({pitch:a,t:q.shift(),tick})}
+   }
+  }
+  for(const key in open)open[key].forEach(t0=>notes.push({pitch:key%128,t:t0,tick}));
+ }
+ return{ppq:div||480,bpm:tempo?60000000/tempo:100,notes:notes.map(n=>({pitch:n.pitch,t:n.t,d:Math.max(0,n.tick-n.t)}))}}
+const PC2DIA=[0,0,1,1,2,3,3,4,4,5,5,6],PC2ACC=[0,1,0,1,0,0,1,0,1,0,1,0];
+function pitchToDA(pitch){
+ const pc=((pitch%12)+12)%12,oc=Math.floor(pitch/12)-1;let d=(oc-4)*7+PC2DIA[pc];
+ while(d>18)d-=7;while(d<-16)d+=7; // porte aralığı dışına taşanları oktavla içeri al
+ return{d,a:PC2ACC[pc]}}
+// [s,e) aralığını (16'lık birim) ölçü çizgilerinde bölüp izinli sürelere ayırır
+function fillUnits(s,e,sizes,mk,out){
+ while(s<e){const bar=(Math.floor(s/16)+1)*16,seg=Math.min(e,bar)-s;
+  const z=sizes.find(v=>v<=seg);out.push(mk(z/4));s+=z}}
+const NOTE_SZ=[16,12,8,6,4,3,2,1],REST_SZ=[16,8,4,2,1];
+function voiceToEvents(v){
+ const out=[];let cur=0;
+ for(const n of v){
+  if(n.s>cur)fillUnits(cur,n.s,REST_SZ,u=>dfR(u),out);
+  const da=pitchToDA(n.pitch);
+  fillUnits(n.s,n.e,NOTE_SZ,u=>dfN(da.d,u,da.a),out);
+  cur=n.e}
+ return out}
+async function importMidiFile(file){
+ if(!file)return;
+ if(playing)stopPlay();
+ let m;
+ try{m=parseSMF(await file.arrayBuffer())}
+ catch(e){alert(e.message==='SMPTE'?'Bu MIDI dosyası SMPTE zamanlamalı, desteklenmiyor.':'Dosya MIDI olarak okunamadı.');return}
+ const g=m.ppq/4,all=[];
+ for(const n of m.notes){const s=Math.round(n.t/g),e=Math.max(s+1,Math.round((n.t+n.d)/g));all.push({pitch:n.pitch,s,e})}
+ if(!all.length){alert('MIDI içinde nota bulunamadı.');return}
+ all.sort((a,b)=>a.s-b.s||b.pitch-a.pitch); // aynı anda en tepedeki nota 1. sese
+ const voices=[[],[]];let skipped=0;
+ for(const n of all){
+  let v=-1;
+  for(let i=0;i<2&&v<0;i++){
+   const l=voices[i][voices[i].length-1];
+   if(!l||l.e<=n.s)v=i;
+   else if(l.e-n.s<=1&&l.e-l.s>1){l.e=n.s;v=i} // legato taşmasını kırp
+  }
+  if(v<0){skipped++;continue}
+  voices[v].push(n)}
+ const MAXEV=2000;let cut=0;
+ const evs=voices.map(vc=>{const a=voiceToEvents(vc);if(a.length>MAXEV){cut+=a.length-MAXEV;a.length=MAXEV}return a});
+ snap();
+ layers[0].ev=evs[0];layers[0].clef='G';layers[1].ev=evs[1];layers[1].clef='F';
+ L=0;ev=layers[0].ev;sel.clear();cur=null;
+ const bpm=Math.max(60,Math.min(180,Math.round(m.bpm)));
+ $('bpm').value=bpm;$('bv').textContent=bpm;
+ $('nm').value=file.name.replace(/\.[^.]+$/,'').slice(0,40);
+ layerUI();try{hmSync()}catch(e){}render();
+ $('st').textContent=`MIDI yüklendi — Katman 1: ${evs[0].length}, Katman 2: ${evs[1].length} olay, atlanan nota: ${skipped}`+(cut?`, kırpılan olay: ${cut}`:'')+(Math.round(m.bpm)!==bpm?` (tempo ${Math.round(m.bpm)} → ${bpm})`:'')+'.'}
+$('midiIn').addEventListener('change',e=>{importMidiFile(e.target.files[0]);e.target.value=''});
+
 /* ===== MİKROFON: perde algılama (YIN), anlık geri bildirim, "beni takip et" ===== */
 const MIC={on:false,stream:null,an:null,buf:null,timer:0,hist:[],midi:null,rms:0};
 const FB={cls:'',bad:0,idx:-2,t0:0},FOL={run:false,i:-1,cand:0,dip:false,peak:0,restUntil:0};
 const mName=m=>{const n=Math.round(m);return['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'][((n%12)+12)%12]+(Math.floor(n/12)-1)};
 function yinHz(b,sr){
- const lo=Math.floor(sr/2400),hi=Math.floor(sr/190),W=b.length-hi;if(W<256)return -1;
+ const lo=Math.floor(sr/2400),hi=Math.floor(sr/55),W=b.length-hi;if(W<256)return -1;
  let mean=0;for(let i=0;i<b.length;i++)mean+=b[i];mean/=b.length;
  const x=new Float32Array(b.length);for(let i=0;i<b.length;i++)x[i]=b[i]-mean;
  const d=new Float32Array(hi+1);d[0]=1;let run=0;
@@ -1617,7 +1709,7 @@ async function micStart(){
   ctx=ctx||mkCtx();if(ctx.state==='suspended')await ctx.resume();
   MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const src=ctx.createMediaStreamSource(MIC.stream),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();
-  hp.type='highpass';hp.frequency.value=180;lp.type='lowpass';lp.frequency.value=3200;
+  hp.type='highpass';hp.frequency.value=45;lp.type='lowpass';lp.frequency.value=3200;
   MIC.an=ctx.createAnalyser();MIC.an.fftSize=2048;MIC.an.smoothingTimeConstant=0;MIC.buf=new Float32Array(2048);
   src.connect(hp);hp.connect(lp);lp.connect(MIC.an);
   MIC.on=true;MIC.hist=[];MIC.midi=null;MIC.timer=setInterval(micTick,30);return true;
