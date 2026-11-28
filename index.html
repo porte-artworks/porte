@@ -293,6 +293,27 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 #prompter.fb-near .pr-current{border-color:#EAB308;box-shadow:0 0 0 3px #EAB30855}#prompter.fb-near #prCurrentName{color:#EAB308}
 #prompter.fb-bad .pr-current{border-color:#EF4444;box-shadow:0 0 0 3px #EF444455}#prompter.fb-bad #prCurrentName{color:#EF4444}
 #prMicWrap{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}#prMicWrap select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px;min-height:40px}
+
+/* ===== Sabit alt çalma çubuğu + sadeleşmiş düzenleme çubuğu ===== */
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.tbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--border);box-shadow:0 -4px 18px rgba(24,36,56,.08)}
+.tbar button{min-height:46px;min-width:46px;padding:6px 10px;font-size:18px}
+.tbar .primary{flex:1;max-width:220px;font-size:16px;white-space:nowrap}
+.tb-tempo{display:flex;align-items:center;gap:4px}
+.tb-tempo input{width:58px;min-height:46px;padding:6px 4px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.tb-tempo input::-webkit-outer-spin-button,.tb-tempo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tb-tempo button{min-width:40px;padding:6px 8px}
+.edit-bar{gap:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+.edit-main{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.edit-bar .edit-status{margin-right:0;width:100%;font-size:13px}
+.edit-bar button{min-height:40px;min-width:40px;padding:6px 10px;font-size:14px;border-radius:9px}
+.edit-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.edit-more[hidden]{display:none}
+.edit-more button{min-height:42px;font-size:14px}
+.edit-more .edit-rep{grid-column:1/-1;font-size:14px;gap:8px}
+.edit-more .edit-rep input{width:64px;min-height:40px;font-size:14px}
+@media(max-width:520px){.edit-bar button{min-height:40px;min-width:40px;font-size:14px;padding:6px 9px}.edit-bar .edit-status{font-size:13px}.tbar{gap:6px;padding-left:8px;padding-right:8px}.tbar>button{min-width:42px;padding:6px 8px}.tbar .primary{font-size:15px}}
+@media(min-width:900px){.tbar{left:50%;right:auto;width:780px;transform:translateX(-50%);border:1px solid var(--border);border-bottom:0;border-radius:14px 14px 0 0}}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20fill%3D%22%2319B5C8%22%2F%3E%3Cg%20fill%3D%22%230B1B33%22%3E%3Crect%20x%3D%2226%22%20y%3D%2232%22%20width%3D%227%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%2239%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%22118%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%2232%22%20width%3D%227%22%20height%3D%2296%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2266%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2294%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2266%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2294%22%20r%3D%227%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M75%2054%20L87%2068%20L74%2083%20L86%2097%20Q70%2097%2074%20110%22%20fill%3D%22none%22%20stroke%3D%22%230B1B33%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"/>
 <meta name="theme-color" content="#19B5C8"/>
@@ -314,26 +335,31 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 <h1>Porte</h1>
 <p class="sub">Porteye dokun ya da Solfej tuşlarına bas. Aynı anda birden fazla nota için bir notayı seçip “Aynı ana nota ekle”yi kullan.</p>
 <section class="edit-bar" id="ed" hidden aria-label="Nota düzenleme">
+<div class="edit-main">
 <span class="edit-status" id="edStatus">—</span>
 <div class="edit-actions">
 <button aria-pressed="false" id="mSel2" onclick="toggleMultiSelect()" title="Toplu seçim">Toplu: Kapalı</button>
-<button aria-pressed="false" id="chordModeBtn" onclick="toggleChordMode()" title="Seçili nota ile aynı anda çalacak nota ekle">Aynı ana nota ekle</button>
-<button onclick="shift(1)" title="Diyatonik üst">↑</button>
-<button onclick="shift(-1)" title="Diyatonik alt">↓</button>
-<button onclick="shift(7)" title="Oktav üst">8↑</button>
-<button onclick="shift(-7)" title="Oktav alt">8↓</button>
-<button onclick="longer(-1)" title="Süreyi kısalt">−</button>
-<button onclick="longer(1)" title="Süreyi uzat">+</button>
-<button onclick="selAll()" title="Tümünü seç">Tümü</button>
-<button onclick="copySel()" title="Kopyala">Kop</button>
-<button onclick="pasteSel()" title="Yapıştır">Yap</button>
-<button onclick="insHere()" title="Seçimden sonra ekle">Ekle→</button>
-<button onclick="playFrom()" title="Seçimden çal">▶</button>
-<label class="edit-rep">×<input type="number" id="rn" min="2" max="16" value="2" aria-label="Tekrar sayısı"></label>
-<button onclick="addRep()" title="Tekrar ekle">↻+</button>
-<button onclick="delRep()" title="Tekrarı kaldır">↻−</button>
+<button onclick="playFrom()" aria-label="Seçimden çal" title="Seçimden çal">▶</button>
+<button onclick="shift(1)" aria-label="Notayı yukarı taşı" title="Diyatonik üst">↑</button>
+<button onclick="shift(-1)" aria-label="Notayı aşağı taşı" title="Diyatonik alt">↓</button>
+<button onclick="longer(-1)" title="Süreyi kısalt">Süre −</button>
+<button onclick="longer(1)" title="Süreyi uzat">Süre +</button>
 <button onclick="delSel()" data-danger title="Sil">Sil</button>
-<button onclick="clearSel()" title="Kapat">✕</button>
+<button aria-expanded="false" aria-controls="edMorePanel" id="edMore" title="Diğer düzenleme araçları">Daha fazla ▾</button>
+<button onclick="clearSel()" aria-label="Seçimi kapat" title="Kapat">✕</button>
+</div>
+</div>
+<div class="edit-more" id="edMorePanel" hidden>
+<button aria-pressed="false" id="chordModeBtn" onclick="toggleChordMode()" title="Seçili nota ile aynı anda çalacak nota ekle">Aynı ana nota ekle</button>
+<button onclick="insHere()" title="Seçimden sonra ekle">Seçimden sonra ekle</button>
+<button onclick="shift(7)" title="Oktav üst">Oktav ↑</button>
+<button onclick="shift(-7)" title="Oktav alt">Oktav ↓</button>
+<button onclick="selAll()" title="Tümünü seç">Tümünü seç</button>
+<button onclick="copySel()" title="Kopyala">Kopyala</button>
+<button onclick="pasteSel()" title="Yapıştır">Yapıştır</button>
+<label class="edit-rep">Tekrar ×<input type="number" id="rn" min="2" max="16" value="2" aria-label="Tekrar sayısı"></label>
+<button onclick="addRep()" title="Tekrar ekle">Tekrar ekle ↻</button>
+<button onclick="delRep()" title="Tekrarı kaldır">Tekrarı kaldır</button>
 </div>
 </section>
 <div class="panel score"><svg aria-label="Porte" id="sc" role="img"></svg></div>
@@ -352,9 +378,9 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 <details class="rhythm-details rhythm-inline"><summary class="rhythm-summary"><div class="settings-card-head"><div><h3>Ritim ve işaretler</h3><p>Ölçü, artikülasyon ve tekrar seçenekleri.</p></div></div></summary><div class="rhythm-content"><div class="setting-control-groups setting-control-groups-stack"><div class="grp" id="gd"></div><div class="grp" id="ga"></div><div class="grp" id="gm"></div></div></div></details>
 </section><section class="settings-card playback-card">
 <div class="settings-card-head"><div><h3>Çalma ve tempo</h3><p>Partisyonu dinle, kontrol et ve kaydetmeye hazırla.</p></div></div>
-<div class="playback-actions"><button class="primary" id="play">Çal</button><button onclick="enterPM()">Oynatma modu</button><button onclick="openPrompter()">Prompter</button><button onclick="hmOpen()">🎧 Kulaklık modu</button><button id="undo">Geri al</button><button id="redo">İleri al</button><button id="clear">Temizle</button><button hidden="" id="endb">Sona ekle</button></div>
+<div class="playback-actions"><button class="primary" id="play" hidden>Çal</button><button onclick="enterPM()">Oynatma modu</button><button onclick="openPrompter()">Prompter</button><button onclick="hmOpen()">🎧 Kulaklık modu</button><button id="undo" hidden>Geri al</button><button id="redo" hidden>İleri al</button><button id="clear">Temizle</button><button hidden="" id="endb">Sona ekle</button></div>
 <div class="playback-settings">
-<label class="tempo-control">Tempo <input id="bpm" max="180" min="60" type="range" value="100"/><span id="bv">100</span></label>
+<label class="tempo-control">Tempo <input id="bpm" max="300" min="20" type="range" value="100"/><span id="bv">100</span></label>
 <label class="metro-toggle"><input id="metroOn" type="checkbox"/> Metronom</label>
 <label class="metro-rate">Metronom BPM <input disabled="" id="metroBpm" max="300" min="20" step="1" type="number" value="120"/></label>
 </div>
@@ -374,10 +400,16 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 <p class="status" id="st">Dokunduğun yere nota eklenir.</p>
 </section>
 <div class="panel" style="margin-top:12px">
-<div class="row"><input id="nm" maxlength="40" placeholder="Parça adı" style="flex:1;min-width:140px" type="text"/><button class="primary" onclick="saveSc()">Kaydet</button><button onclick="exportMidi()">MIDI indir</button><button onclick="$('midiIn').click()" type="button">MIDI içe aktar</button><input accept=".mid,.midi,audio/midi,audio/x-midi" hidden id="midiIn" type="file"/></div>
+<div class="row"><input id="nm" maxlength="40" placeholder="Parça adı" style="flex:1;min-width:140px" type="text"/><button class="primary" onclick="saveSc()">Kaydet</button><button onclick="exportMidi()">MIDI indir</button><button onclick="$('midiIn').click()" type="button">MIDI içe aktar</button><input accept=".mid,.midi,audio/midi,audio/x-midi" hidden id="midiIn" type="file"/><button onclick="exportMusicXml()" type="button">MusicXML indir</button><button onclick="$('xmlIn').click()" type="button">MusicXML içe aktar</button><input accept=".xml,.musicxml,.mxl,application/xml,text/xml,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml" hidden id="xmlIn" type="file"/><button onclick="exportPNG()" type="button">PNG</button><button onclick="exportPDF()" type="button">PDF</button><button onclick="shareLink()" type="button">🔗 Bağlantı</button></div>
 <div class="lst" id="lst"></div>
 </div>
 </main>
+<nav class="tbar" id="tbar" aria-label="Çalma kontrolleri">
+<button id="tbUndo" aria-label="Geri al" title="Geri al">↶</button>
+<button id="tbRedo" aria-label="İleri al" title="İleri al">↷</button>
+<button class="primary" id="tbPlay">▶ Çal</button>
+<div class="tb-tempo" role="group" aria-label="Tempo"><button id="tbSlow" aria-label="Tempoyu 5 azalt">−</button><input id="tbBpm" type="number" inputmode="numeric" min="20" max="300" step="1" value="100" aria-label="Tempo (BPM)"><button id="tbFast" aria-label="Tempoyu 5 artır">+</button></div>
+</nav>
 <div aria-labelledby="dq" aria-modal="true" class="ov" hidden="" id="dlg" role="dialog"><div class="box"><p id="dq"></p><p class="dn" id="dn"></p><label class="clear-option" hidden id="clearOpt"><input id="clearAllLayers" type="checkbox"><span>Tüm katmanları temizle</span></label><p class="dn" id="dh"></p><div class="dbtn"><button id="dno">Hayır</button><button class="primary" id="dyes">Evet</button></div></div></div>
 <div aria-labelledby="hmq" aria-modal="true" class="ov" hidden="" id="hm" role="dialog"><div class="box">
 <p id="hmq"><b>🎧 Kulaklık modu</b></p>
@@ -1732,7 +1764,7 @@ async function importMidiFile(file){
  snap();
  layers[0].ev=evs[0];layers[0].clef='G';layers[1].ev=evs[1];layers[1].clef='F';
  L=0;ev=layers[0].ev;sel.clear();cur=null;
- const bpm=Math.max(60,Math.min(180,Math.round(m.bpm)));
+ const bpm=Math.max(20,Math.min(300,Math.round(m.bpm)));
  $('bpm').value=bpm;$('bv').textContent=bpm;
  $('nm').value=file.name.replace(/\.[^.]+$/,'').slice(0,40);
  layerUI();try{hmSync()}catch(e){}render();
@@ -1839,6 +1871,235 @@ $('prMic').addEventListener('change',async()=>{
  togglePrompter=function(){return $('prMic').value==='follow'?followToggle():_tp()};
  restartPrompter=function(){if($('prMic').value==='follow'){FOL.run=false;FOL.i=-1;return followToggle()}return _rp()};
  closePrompter=function(){FOL.run=false;FOL.i=-1;micStop();setFb('');$('prMic').value='off';$('prSkip').hidden=true;return _cp()}}
+
+/* Alt çalma çubuğu ve düzenleme çubuğu "Daha fazla" bağlantıları */
+{const pl=$('play'),bv=$('bv'),bpm=$('bpm');
+ const syncPlay=()=>{$('tbPlay').textContent=pl.textContent==='Durdur'?'■ Durdur':'▶ Çal'},syncBpm=()=>{const t=$('tbBpm');if(document.activeElement!==t)t.value=bv.textContent};
+ new MutationObserver(syncPlay).observe(pl,{childList:true,characterData:true,subtree:true});
+ new MutationObserver(syncBpm).observe(bv,{childList:true,characterData:true,subtree:true});
+ bpm.addEventListener('input',syncBpm);syncPlay();syncBpm();
+ $('tbPlay').onclick=()=>pl.click();$('tbUndo').onclick=()=>$('undo').click();$('tbRedo').onclick=()=>$('redo').click();
+ const tempo=d=>{bpm.value=Math.max(+bpm.min,Math.min(+bpm.max,+bpm.value+d));bpm.dispatchEvent(new Event('input'))};
+ {const tb=$('tbBpm');
+  const apply=()=>{const v=Math.round(+tb.value),c=Math.max(+bpm.min,Math.min(+bpm.max,v>0?v:+bpm.value));bpm.value=c;bpm.dispatchEvent(new Event('input'));tb.value=c};
+  tb.addEventListener('change',apply);tb.addEventListener('focus',()=>tb.select());tb.addEventListener('keydown',e=>{if(e.key==='Enter')tb.blur()})}
+ $('tbSlow').onclick=()=>tempo(-5);$('tbFast').onclick=()=>tempo(5);
+ $('edMore').onclick=()=>{const p=$('edMorePanel'),open=p.hidden;p.hidden=!open;$('edMore').setAttribute('aria-expanded',String(open));$('edMore').textContent=open?'Daha az ▴':'Daha fazla ▾'}}
+
+/* ===== MusicXML · PNG/PDF · paylaşılabilir bağlantı (harici kütüphane yok) ===== */
+const nmSafe=()=>(($('nm').value||'').trim()||'porte').replace(/[\\/:*?"<>|\s]+/g,'_');
+async function outFile(fn,bytes,type,label){
+ try{const d=window.claude&&await window.claude.use('downloads');
+  if(d){await d.save({filename:fn+'.zip',data:zipOne(fn,bytes)});$('st').textContent=label+' kaydedildi (zip içinde).';return}
+ }catch(e){if(e&&e.code==='declined'){$('st').textContent='İndirme iptal edildi.';return}}
+ const r=saveBlob(fn,bytes,type);
+ $('st').textContent=r==='share'?'Paylaşma menüsünden '+label+' dosyasını kaydet.':r==='open'?label+' yeni sekmede açıldı; oradan kaydedebilirsin.':label+' indirildi.'}
+const hasNotes=()=>{commit();return layers.some(l=>l.ev.some(e=>!e.r))};
+
+/* --- MusicXML dışa aktarma (tekrarlar açılarak yazılır, her katman bir part) --- */
+const XT={4:['whole',0],3:['half',1],2:['half',0],1.5:['quarter',1],1:['quarter',0],.75:['eighth',1],.5:['eighth',0],.25:['16th',0]};
+const xEsc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+function xmlPart(l,id,bpm){
+ const evs=seqOf(l.ev,0).map(i=>l.ev[i]),meas=[];let cur=[],fill=0;
+ const pad=()=>{let g=4-fill;for(const u of[4,2,1,.5,.25])while(g>=u-1e-9){cur.push({r:1,u});g-=u}fill=4};
+ for(const e of evs){
+  if(fill+e.u>4+1e-9)pad();
+  if(fill>=4-1e-9){meas.push(cur);cur=[];fill=0}
+  cur.push(e);fill+=e.u}
+ if(cur.length){if(fill<4-1e-9)pad();meas.push(cur)}
+ const clef=l.clef==='F'?'<sign>F</sign><line>4</line>':'<sign>G</sign><line>2</line>';
+ let x='<part id="P'+id+'">';
+ meas.forEach((m,i)=>{
+  x+='<measure number="'+(i+1)+'">';
+  if(!i)x+='<attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef>'+clef+'</clef></attributes>'+(id===1?'<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>'+bpm+'</per-minute></metronome></direction-type><sound tempo="'+bpm+'"/></direction>':'');
+  m.forEach(e=>{
+   const[ty,dots]=XT[e.u]||['quarter',0],ps=e.r?[null]:pitches(e);
+   ps.forEach((n,j)=>{
+    x+='<note>'+(j?'<chord/>':'')+(n?'<pitch><step>'+'CDEFGAB'[((n.d%7)+7)%7]+'</step>'+(n.a?'<alter>'+n.a+'</alter>':'')+'<octave>'+(4+Math.floor(n.d/7))+'</octave></pitch>':'<rest/>')
+     +'<duration>'+Math.round(e.u*4)+'</duration><type>'+ty+'</type>'+'<dot/>'.repeat(dots)+(n&&n.a?'<accidental>'+(n.a>0?'sharp':'flat')+'</accidental>':'')+'</note>'})});
+  x+='</measure>'});
+ return x+'</part>'}
+async function exportMusicXml(){
+ if(!hasNotes()){$('st').textContent='Dışa aktarmak için önce nota ekle.';return}
+ const ls=layers.filter(l=>l.ev.length),bpm=+$('bpm').value,t=($('nm').value||'').trim()||'Porte';
+ const x='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="3.1"><work><work-title>'+xEsc(t)+'</work-title></work><part-list>'
+  +ls.map((_,i)=>'<score-part id="P'+(i+1)+'"><part-name>Katman '+(i+1)+'</part-name></score-part>').join('')+'</part-list>'
+  +ls.map((l,i)=>xmlPart(l,i+1,bpm)).join('')+'</score-partwise>';
+ await outFile(nmSafe()+'.musicxml',new TextEncoder().encode(x),'application/vnd.recordare.musicxml+xml','MusicXML')}
+
+/* --- parçayı katmanlara yükleme (MusicXML ve bağlantı için ortak) --- */
+function loadLayers(ls,bpm,name){
+ if(playing)stopPlay();
+ snap();
+ [0,1].forEach(i=>{const l=ls[i]||{ev:[],clef:i?'F':'G'};layers[i].ev=l.ev;layers[i].clef=l.clef||'G';if(l.vol!=null)layers[i].vol=l.vol;if(l.voice)layers[i].voice=l.voice});
+ L=0;ev=layers[0].ev;sel.clear();cur=null;
+ if(bpm){const b=Math.max(20,Math.min(300,Math.round(bpm)));$('bpm').value=b;$('bv').textContent=b;$('bpm').dispatchEvent(new Event('input'))}
+ if(name!=null)$('nm').value=String(name).slice(0,40);
+ layerUI();try{hmSync()}catch(e){}render()}
+
+/* --- MusicXML içe aktarma (.xml / .musicxml / .mxl) --- */
+async function xmlText(file){
+ const buf=new Uint8Array(await file.arrayBuffer()),td=new TextDecoder();
+ if(buf[0]!==0x50||buf[1]!==0x4B)return td.decode(buf);
+ const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);let e=buf.length-22;
+ while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw new Error('Sıkıştırılmış dosya okunamadı.');
+ const n=dv.getUint16(e+10,true),ent={};let p=dv.getUint32(e+16,true);
+ for(let i=0;i<n;i++){const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+  ent[td.decode(buf.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),lo:dv.getUint32(p+42,true)};p+=46+nl+xl+cl}
+ const rd=async nm=>{const z=ent[nm];if(!z)throw new Error('Dosya içinde '+nm+' yok.');
+  const o=z.lo+30+dv.getUint16(z.lo+26,true)+dv.getUint16(z.lo+28,true),d=buf.subarray(o,o+z.cs);
+  if(z.m===0)return td.decode(d);
+  if(typeof DecompressionStream!=='function')throw new Error('Bu tarayıcı .mxl açamıyor; MuseScore\'da "MusicXML (.musicxml)" olarak kaydet.');
+  return td.decode(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
+ let root=Object.keys(ent).find(k=>/\.(xml|musicxml)$/i.test(k)&&!/^META-INF/i.test(k));
+ try{const c=new DOMParser().parseFromString(await rd('META-INF/container.xml'),'application/xml').querySelector('rootfile'),fp=c&&c.getAttribute('full-path');if(fp&&ent[fp])root=fp}catch(_){}
+ return rd(root)}
+function parseXml(text){
+ const doc=new DOMParser().parseFromString(text,'application/xml');
+ if(doc.querySelector('parsererror'))throw new Error('XML okunamadı.');
+ const parts=[...doc.querySelectorAll('score-partwise > part')];
+ if(!parts.length)throw new Error('Yalnızca "partwise" MusicXML destekleniyor.');
+ const q=(n,sel)=>n.querySelector(sel),num=(n,sel,d)=>{const t=q(n,sel)&&q(n,sel).textContent;return t&&!isNaN(+t)?+t:d};
+ const srcs=[];let warn='';
+ for(const part of parts){
+  let DIV=4,mS=0,m16=16;const notes=[],clefs={};
+  for(const m of part.querySelectorAll(':scope > measure')){
+   let cu=0,last=0;
+   for(const c of m.children){
+    const t=c.tagName,r16=x=>Math.round(x*4/DIV);
+    if(t==='attributes'){
+     DIV=num(c,'divisions',DIV);
+     const b=num(c,'time > beats',0),bt=num(c,'time > beat-type',0);
+     if(b&&bt){m16=b*16/bt;if(b!==4||bt!==4)warn='Dosya 4/4 değil; ölçüler kayabilir.'}
+     c.querySelectorAll('clef').forEach(k=>{const no=k.getAttribute('number')||'1';if(!(no in clefs))clefs[no]=(q(k,'sign')||{}).textContent==='F'?'F':'G'})}
+    else if(t==='backup')cu-=r16(num(c,'duration',0));
+    else if(t==='forward')cu+=r16(num(c,'duration',0));
+    else if(t==='note'&&!q(c,'grace')){
+     const dur=r16(num(c,'duration',0)),ch=!!q(c,'chord'),s0=mS+(ch?last:cu);
+     if(!ch){last=cu;cu+=dur}
+     const pp=q(c,'pitch');if(!pp||q(c,'rest'))continue;
+     const st='CDEFGAB'.indexOf((q(pp,'step').textContent||'').trim());if(st<0||dur<=0)continue;
+     notes.push({s:s0,e:s0+dur,d:Math.max(-16,Math.min(18,(num(pp,'octave',4)-4)*7+st)),a:Math.max(-1,Math.min(1,Math.round(num(pp,'alter',0)))),tie:!!q(c,'tie[type="stop"]'),sf:String(num(c,'staff',1))})}}
+   mS+=m16}
+  const sf=[...new Set(notes.map(n=>n.sf))].sort();
+  (sf.length>1?sf:[sf[0]||'1']).forEach(f=>srcs.push({notes:sf.length>1?notes.filter(n=>n.sf===f):notes,clef:clefs[f]||clefs['1']||'G'}))}
+ let skipped=srcs.length>2?srcs.slice(2).reduce((a,b)=>a+b.notes.length,0):0;
+ const lane=(notes,nl)=>{
+  const gm=new Map();
+  notes.slice().sort((a,b)=>a.s-b.s||b.d-a.d).forEach(n=>{const k=n.s+':'+n.e;let g=gm.get(k);if(!g){g={s:n.s,e:n.e,ns:[],tie:n.tie};gm.set(k,g)}if(!g.ns.some(x=>x.d===n.d&&x.a===n.a))g.ns.push({d:n.d,a:n.a});g.tie=g.tie&&n.tie});
+  const out=Array.from({length:nl},()=>[]);
+  [...gm.values()].sort((a,b)=>a.s-b.s).forEach(g=>{
+   g.ns.sort((a,b)=>b.d-a.d);
+   for(const l of out){const t=l[l.length-1];
+    if(t&&g.tie&&t.e===g.s&&t.ns.some(x=>x.d===g.ns[0].d&&x.a===g.ns[0].a)){t.e=g.e;return}
+    if(!t||t.e<=g.s){l.push(g);return}}
+   skipped+=g.ns.length});
+  return out};
+ const toEv=ln=>{const out=[];let c=0;
+  for(const g of ln){
+   if(g.s>c)fillUnits(c,g.s,REST_SZ,u=>dfR(u),out);
+   const h=g.ns[0],rest=g.ns.slice(1).reverse();
+   fillUnits(g.s,g.e,NOTE_SZ,u=>{const e=dfN(h.d,u,h.a);if(rest.length)e.chord=rest.map(n=>({d:n.d,a:n.a}));return e},out);
+   c=g.e}
+  return out};
+ let lanes,clefs2;
+ if(srcs.length>=2){lanes=srcs.slice(0,2).map(x=>lane(x.notes,1)[0]);clefs2=srcs.slice(0,2).map(x=>x.clef)}
+ else{lanes=lane(srcs[0].notes,2);clefs2=[srcs[0].clef,srcs[0].clef]}
+ let cut=0;const MAXEV=2000;
+ const ls=lanes.map((ln,i)=>{const a=toEv(ln);if(a.length>MAXEV){cut+=a.length-MAXEV;a.length=MAXEV}return{ev:a,clef:clefs2[i]}});
+ if(!ls.some(l=>l.ev.length))throw new Error('Dosyada nota bulunamadı.');
+ const tp=doc.querySelector('sound[tempo]'),title=doc.querySelector('work-title,movement-title');
+ return{layers:ls,skipped,warn:warn+(cut?(warn?' ':'')+'Çok uzun: '+cut+' olay kırpıldı.':''),bpm:tp?+tp.getAttribute('tempo'):0,title:title&&title.textContent.trim()}}
+async function importMusicXml(file){
+ if(!file)return;
+ try{
+  const r=parseXml(await xmlText(file));
+  loadLayers(r.layers,r.bpm,r.title||file.name.replace(/\.[^.]+$/,''));
+  $('st').textContent='MusicXML yüklendi — Katman 1: '+r.layers[0].ev.length+', Katman 2: '+r.layers[1].ev.length+' olay'+(r.skipped?', atlanan nota: '+r.skipped:'')+(r.warn?'. '+r.warn:'.')
+ }catch(e){$('st').textContent='MusicXML içe aktarılamadı: '+(e&&e.message||e)}}
+$('xmlIn').addEventListener('change',e=>{importMusicXml(e.target.files[0]);e.target.value=''});
+
+/* --- PNG / PDF: açık renkli, seçim ve çalma imleci olmadan --- */
+function scoreCanvas(maxScale){
+ return new Promise((res,rej)=>{
+  const sv=$('sc'),vb=sv.viewBox&&sv.viewBox.baseVal;
+  if(!vb||!vb.width||!hasNotes())return rej(new Error('Dışa aktarmak için önce nota ekle.'));
+  const c=sv.cloneNode(true);
+  c.querySelectorAll('[style*="--accent"]').forEach(n=>n.remove());
+  c.setAttribute('xmlns',NS);c.setAttribute('width',vb.width);c.setAttribute('height',vb.height);c.removeAttribute('class');
+  c.setAttribute('style','--ink:#1B2430;--line:#8A94A3;--muted:#6B7686;--accent:#1B2430;--play:#1B2430;color-scheme:light');
+  const st=document.createElementNS(NS,'style');
+  st.textContent='.ink{fill:#1B2430}.stroke{stroke:#1B2430;fill:none}.stf{stroke:#8A94A3}text{font-family:Figtree,system-ui,sans-serif}';
+  c.insertBefore(st,c.firstChild);
+  const sc=Math.min(maxScale,Math.sqrt(12e6/(vb.width*vb.height))),w=Math.round(vb.width*sc),h=Math.round(vb.height*sc);
+  const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml;charset=utf-8'})),img=new Image();
+  img.onload=()=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(u);res({cv,sc,H:vb.height})};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Görüntü oluşturulamadı.'))};
+  img.src=u})}
+const cvBytes=async(cv,type,qlt)=>new Uint8Array(await(await new Promise(r=>cv.toBlob(r,type,qlt))).arrayBuffer());
+async function exportPNG(){
+ try{const{cv}=await scoreCanvas(2);await outFile(nmSafe()+'.png',await cvBytes(cv,'image/png'),'image/png','PNG')}
+ catch(e){$('st').textContent=e&&e.message||'PNG oluşturulamadı.'}}
+function mkPdf(imgs){
+ const PW=595,PH=842,M=28,te=new TextEncoder(),parts=[],off=[];let len=0;
+ const add=x=>{const b=typeof x==='string'?te.encode(x):x;parts.push(b);len+=b.length};
+ const obj=(n,f)=>{off[n]=len;add(n+' 0 obj\n');f();add('\nendobj\n')};
+ const N=imgs.length;
+ add('%PDF-1.4\n');
+ obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));
+ obj(2,()=>add('<</Type/Pages/Count '+N+'/Kids['+imgs.map((_,k)=>(5+3*k)+' 0 R').join(' ')+']>>'));
+ imgs.forEach((im,k)=>{
+  const w=PW-2*M,h=w*im.h/im.w,y=PH-M-h,c='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+M+' '+y.toFixed(2)+' cm /I Do Q';
+  obj(3+3*k,()=>{add('<</Type/XObject/Subtype/Image/Width '+im.w+'/Height '+im.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+im.jpg.length+'>>\nstream\n');add(im.jpg);add('\nendstream')});
+  obj(4+3*k,()=>add('<</Length '+c.length+'>>\nstream\n'+c+'\nendstream'));
+  obj(5+3*k,()=>add('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Resources<</XObject<</I '+(3+3*k)+' 0 R>>>>/Contents '+(4+3*k)+' 0 R>>'))});
+ const total=3*N+3,xr=len;
+ add('xref\n0 '+total+'\n0000000000 65535 f \n');
+ for(let n=1;n<total;n++)add(String(off[n]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<</Size '+total+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'})}
+async function exportPDF(){
+ try{
+  const{cv,sc,H}=await scoreCanvas(2.5),per=8,S=Math.max(1,Math.round((H-TOP-SP*4-50)/SYSH)+1),np=Math.ceil(S/per),imgs=[];
+  for(let k=0;k<np;k++){ // sayfa kesimleri sistem (porte satırı) sınırlarında
+   const y0=k?TOP+k*per*SYSH-45:0,y1=k===np-1?H:TOP+(k+1)*per*SYSH-45,sy=Math.round(y0*sc),sh=Math.max(1,Math.round(y1*sc)-sy);
+   const pc=document.createElement('canvas');pc.width=cv.width;pc.height=sh;
+   const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,sh);x.drawImage(cv,0,sy,cv.width,sh,0,0,cv.width,sh);
+   imgs.push({jpg:await cvBytes(pc,'image/jpeg',.92),w:pc.width,h:sh})}
+  await outFile(nmSafe()+'.pdf',new Uint8Array(await mkPdf(imgs).arrayBuffer()),'application/pdf','PDF')
+ }catch(e){$('st').textContent=e&&e.message||'PDF oluşturulamadı.'}}
+
+/* --- Paylaşılabilir bağlantı: parça #p=... içinde, sunucu yok --- */
+const u8b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64u8=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const zpipe=async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
+async function shareLink(){
+ try{
+  if(!hasNotes()){$('st').textContent='Bağlantı için önce nota ekle.';return}
+  const data={v:1,b:+$('bpm').value,t:$('nm').value,l:layers.map(l=>({c:l.clef,e:l.ev,vol:l.vol,voice:l.voice}))},raw=new TextEncoder().encode(JSON.stringify(data));
+  const z=typeof CompressionStream==='function'?'z'+u8b64(await zpipe(raw,CompressionStream)):'r'+u8b64(raw);
+  const url=location.href.split('#')[0]+'#p='+z;
+  try{history.replaceState(null,'','#p='+z)}catch(e){}
+  let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+  if(!ok&&navigator.share){try{await navigator.share({title:($('nm').value||'Porte'),url});ok=true}catch(e){if(e&&e.name==='AbortError')return}}
+  if(!ok)prompt('Bağlantıyı kopyala:',url);
+  $('st').textContent=(ok?'Bağlantı kopyalandı':'Bağlantı hazır')+' ('+(url.length/1000).toFixed(1)+' KB).'+(url.length>8000?' Uzun bağlantı; bazı uygulamalar kesebilir.':'')
+ }catch(e){$('st').textContent='Bağlantı oluşturulamadı: '+(e&&e.message||e)}}
+async function loadFromHash(){
+ const m=/^#p=([zr])([\w-]+)$/.exec(location.hash);if(!m)return;
+ try{
+  let u=b64u8(m[2]);if(m[1]==='z')u=await zpipe(u,DecompressionStream);
+  const d=JSON.parse(new TextDecoder().decode(u));if(!d||!Array.isArray(d.l))throw 0;
+  const k=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(+v)||0));
+  const cl=e=>{const o={d:k(e.d,-16,18),a:k(e.a,-1,1),u:+e.u};if(e.r)o.r=1;if(e.rs)o.rs=1;if(+e.re>1)o.re=k(e.re,2,16);
+   if(Array.isArray(e.chord)&&!e.r)o.chord=e.chord.slice(0,8).map(n=>({d:k(n.d,-16,18),a:k(n.a,-1,1)}));return o};
+  const ls=d.l.slice(0,2).map(l=>({ev:(Array.isArray(l.e)?l.e:[]).slice(0,2000).filter(e=>e&&[.25,.5,.75,1,1.5,2,3,4].includes(+e.u)).map(cl),clef:l.c==='F'?'F':'G',vol:l.vol==null?null:k(l.vol,0,150),voice:l.voice==='piano'?'piano':null}));
+  loadLayers(ls,+d.b||0,String(d.t||''));
+  $('st').textContent='Paylaşılan parça yüklendi.'
+ }catch(e){$('st').textContent='Bağlantıdaki parça okunamadı.'}}
+loadFromHash();
 </script>
 </body>
 </html>
