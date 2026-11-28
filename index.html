@@ -288,6 +288,10 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 .edit-bar .edit-rep{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--muted);padding:0 2px}
 .edit-bar .edit-rep input{width:44px;min-height:30px;padding:3px 5px;font-size:12px;text-align:center}
 @media(max-width:520px){.edit-bar{padding:6px 7px;gap:4px}.edit-bar button{padding:5px 7px;min-height:30px;font-size:12px;min-width:30px}.edit-bar .edit-status{font-size:11px}}
+#prompter.fb-ok .pr-current{border-color:#22C55E;box-shadow:0 0 0 3px #22C55E55}#prompter.fb-ok #prCurrentName{color:#22C55E}
+#prompter.fb-near .pr-current{border-color:#EAB308;box-shadow:0 0 0 3px #EAB30855}#prompter.fb-near #prCurrentName{color:#EAB308}
+#prompter.fb-bad .pr-current{border-color:#EF4444;box-shadow:0 0 0 3px #EF444455}#prompter.fb-bad #prCurrentName{color:#EF4444}
+#prMicWrap{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}#prMicWrap select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px;min-height:40px}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20fill%3D%22%2319B5C8%22%2F%3E%3Cg%20fill%3D%22%230B1B33%22%3E%3Crect%20x%3D%2226%22%20y%3D%2232%22%20width%3D%227%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%2239%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%22118%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%2232%22%20width%3D%227%22%20height%3D%2296%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2266%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2294%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2266%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2294%22%20r%3D%227%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M75%2054%20L87%2068%20L74%2083%20L86%2097%20Q70%2097%2074%20110%22%20fill%3D%22none%22%20stroke%3D%22%230B1B33%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"/>
 <meta name="theme-color" content="#19B5C8"/>
@@ -346,7 +350,7 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 <details class="rhythm-details rhythm-inline"><summary class="rhythm-summary"><div class="settings-card-head"><div><h3>Ritim ve işaretler</h3><p>Ölçü, artikülasyon ve tekrar seçenekleri.</p></div></div></summary><div class="rhythm-content"><div class="setting-control-groups setting-control-groups-stack"><div class="grp" id="gd"></div><div class="grp" id="ga"></div><div class="grp" id="gm"></div></div></div></details>
 </section><section class="settings-card playback-card">
 <div class="settings-card-head"><div><h3>Çalma ve tempo</h3><p>Partisyonu dinle, kontrol et ve kaydetmeye hazırla.</p></div></div>
-<div class="playback-actions"><button class="primary" id="play">Çal</button><button onclick="enterPM()">Oynatma modu</button><button onclick="openPrompter()">Prompter</button><button id="undo">Geri al</button><button id="redo">İleri al</button><button id="clear">Temizle</button><button hidden="" id="endb">Sona ekle</button></div>
+<div class="playback-actions"><button class="primary" id="play">Çal</button><button onclick="enterPM()">Oynatma modu</button><button onclick="openPrompter()">Prompter</button><button onclick="hmOpen()">🎧 Kulaklık modu</button><button id="undo">Geri al</button><button id="redo">İleri al</button><button id="clear">Temizle</button><button hidden="" id="endb">Sona ekle</button></div>
 <div class="playback-settings">
 <label class="tempo-control">Tempo <input id="bpm" max="180" min="60" type="range" value="100"/><span id="bv">100</span></label>
 <label class="metro-toggle"><input id="metroOn" type="checkbox"/> Metronom</label>
@@ -373,6 +377,13 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 </div>
 </main>
 <div aria-labelledby="dq" aria-modal="true" class="ov" hidden="" id="dlg" role="dialog"><div class="box"><p id="dq"></p><p class="dn" id="dn"></p><p class="dn" id="dh"></p><div class="dbtn"><button id="dno">Hayır</button><button class="primary" id="dyes">Evet</button></div></div></div>
+<div aria-labelledby="hmq" aria-modal="true" class="ov" hidden="" id="hm" role="dialog"><div class="box">
+<p id="hmq"><b>🎧 Kulaklık modu</b></p>
+<div id="hmIntro"><p class="dn" style="min-height:0">Bluetooth kulaklıkta ses geç gelir. Kısa bir bip çalacak, duyduğun anda butona bas. Kulaklığı tak ve sessiz bir yerde dene.</p><div class="dbtn"><button id="hmCancel0" type="button">Vazgeç</button><button class="primary" id="hmGo" type="button">Başlat</button></div></div>
+<div hidden="" id="hmMeas"><p aria-live="polite" id="hmCount" style="font-size:30px;text-align:center;margin:10px 0">3</p><p class="dn" id="hmHint" style="min-height:0;text-align:center">Sesi duyduğunda butona bas.</p><div class="dbtn"><button id="hmCancel1" type="button">Vazgeç</button><button class="primary" hidden="" id="hmTap" style="touch-action:manipulation" type="button">DUYUYORUM</button></div></div>
+<div hidden="" id="hmRes"><p aria-live="polite" class="dn" id="hmResTxt" style="min-height:0"></p><div class="dbtn"><button id="hmRetry" type="button">Tekrar dene</button><button class="primary" id="hmApply" type="button">Devam et</button></div></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px">Gecikme <input id="hmSlider" max="500" min="0" step="10" style="flex:1;min-width:60px" type="range" value="0"/><span id="hmVal" style="min-width:52px;text-align:right">0 ms</span></label>
+</div></div>
 <div hidden="" id="pm"><div id="pw"><svg aria-label="Porte, oynatma modu" id="psv" role="img"></svg></div><button id="pmx" onclick="exitPM()">Çık ✕</button><div class="bar" id="pmb"><button aria-label="10 saniye geri" onclick="pmSeek(-10)">−10 sn</button><button aria-label="3 saniye geri" onclick="pmSeek(-3)">−3 sn</button><button aria-label="Oynat" class="primary" id="pmp" onclick="pmToggle()">▶</button><button aria-label="3 saniye ileri" onclick="pmSeek(3)">+3 sn</button><button aria-label="10 saniye ileri" onclick="pmSeek(10)">+10 sn</button></div></div>
 <div aria-label="Prompter" hidden="" id="prompter">
 <div class="pr-head"><h2>Prompter</h2><div class="pr-head-actions"><button id="prFullscreen" type="button">Tam ekran</button><button onclick="closePrompter()" type="button">Kapat ✕</button></div></div>
@@ -395,16 +406,17 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 <label>Metronom BPM <input disabled="" id="prMetroBpm" inputmode="numeric" max="300" min="20" step="1" style="width:76px" type="number" value="120"/></label>
 <label>Ses <select id="prAudio"><option selected="" value="off">Kapalı</option><option value="on">Açık</option></select></label>
 <label hidden="" id="prAudioScopeWrap">Ses kaynağı <select id="prAudioScope"><option selected="" value="selected">Seçili katman</option><option value="all">Tüm katmanlar</option></select></label>
+<button id="prHm" onclick="hmOpen()" type="button">🎧 Kulaklık modu</button>
 <span aria-live="polite" class="status" id="prStatus">Başlamak için Oynat'a bas.</span>
 </div>
 <section class="pr-current">
 <div class="pr-kicker">Şu anki nota</div>
 <svg aria-label="Geçerli nota portesi" id="prCurrentStaff" role="img" viewBox="0 0 720 170"></svg>
-<div id="prCurrentName">—</div><div class="pr-countdown" hidden="" id="prCountDisplay"></div>
+<div id="prCurrentName">—</div><div id="prCents" style="min-height:1.5em;color:var(--muted);text-align:center;font-weight:600;font-size:14px;line-height:1.3;padding:0 8px"></div><div class="pr-countdown" hidden="" id="prCountDisplay"></div>
 </section>
 <div class="pr-next-head"><strong>Sonraki notalar</strong><span class="pr-kicker">Önizleme</span></div>
 <div class="pr-next" id="prNext"></div>
-<div class="pr-actions"><button class="primary" id="prPlay" onclick="togglePrompter()" type="button">▶ Oynat</button><button id="prRestart" onclick="restartPrompter()" type="button">↺ Baştan</button><button id="prA" onclick="prSetA()" type="button" aria-label="Döngü başlangıcı A">A</button><button id="prB" onclick="prSetB()" type="button" aria-label="Döngü sonu B">B</button><button id="prLoop" aria-pressed="false" onclick="prToggleLoop()" type="button">Döngü</button></div>
+<div class="pr-actions"><label id="prMicWrap">🎤 Mikrofon <select id="prMic"><option value="off">Kapalı</option><option value="fb">Geri bildirim</option><option value="follow">Beni takip et</option></select></label><button class="primary" id="prPlay" onclick="togglePrompter()" type="button">▶ Oynat</button><button id="prRestart" onclick="restartPrompter()" type="button">↺ Baştan</button><button hidden id="prSkip" onclick="followSkip()" type="button">Atla ›</button><button id="prA" onclick="prSetA()" type="button" aria-label="Döngü başlangıcı A">A</button><button id="prB" onclick="prSetB()" type="button" aria-label="Döngü sonu B">B</button><button id="prLoop" aria-pressed="false" onclick="prToggleLoop()" type="button">Döngü</button></div>
 </div>
 <script>
 const SP=10,MW=190,PER=4,LM=58,W=LM+MW*PER+12,SYSH=130,TOP=60;
@@ -477,8 +489,13 @@ const midi=e=>12*(4+Math.floor(e.d/7)+1)+SEMI[((e.d%7)+7)%7]+e.a;
 const freq=m=>440*Math.pow(2,(m-69)/12);
 function el(n,a,p){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);(p||svg).appendChild(x);return x}
 function layout(){let m=0,b=0;const o=ev.map(e=>{if(b+e.u>4+1e-9){m++;b=0}const p={e,m,b};b+=e.u;return p});if(b>=4-1e-9)m++;
+ {const gS=e=>e.a?32:21,gE=e=>(isDot(e.u)||(!e.r&&e.u<1&&e.d-base()<4))?30:21;let op=null;
+  o.forEach(p=>{if(p.e.rs){op=p;p.g=gS(p.e)}if(p.e.re){const g=op?Math.max(op.g,gE(p.e)):gE(p.e);if(op)op.g=g;p.g=g;op=null}})}
  const gr={};o.forEach(p=>(gr[p.m]=gr[p.m]||[]).push(p));
- Object.values(gr).forEach(a=>{const wf=u=>10+u*22,tot=a.reduce((s,p)=>s+wf(p.e.u),0),bt=a.reduce((s,p)=>s+p.e.u,0),k=bt>=4-1e-9?(MW-28)/tot:Math.min((MW-28)/tot,1.4);let c=0;a.forEach(p=>{const w=wf(p.e.u)*k;p.dx=c+w/2;c+=w})});
+ Object.values(gr).forEach(a=>{const wf=u=>10+u*22,tot=a.reduce((s,p)=>s+wf(p.e.u),0),bt=a.reduce((s,p)=>s+p.e.u,0),k=bt>=4-1e-9?(MW-28)/tot:Math.min((MW-28)/tot,1.4);let c=0;a.forEach(p=>{const w=wf(p.e.u)*k;p.dx=c+w/2;c+=w});
+  const f0=a[0],l0=a[a.length-1],full=bt>=4-1e-9,X1=14+f0.dx,XL=14+l0.dx,rsB=f0.b===0&&f0.e.rs,reB=full&&l0.e.re;
+  if(rsB||reB){const T1=rsB?f0.g:X1,TL=reB?MW-l0.g:XL;
+   a.forEach(p=>{const X=14+p.dx;p.dx=(full?(XL-X1>1e-6?T1+(X-X1)*(TL-T1)/(XL-X1):(rsB&&reB?(T1+TL)/2:rsB?T1:TL)):X+(T1-X1))-14})}});
  return{o,n:Math.max(m+1,1)}}
 let noteG=[],ghostG=[];
 function paintHot(){
@@ -499,6 +516,7 @@ function render(){
   if(s===0){['4','4'].forEach((t,i)=>{const x=el('text',{x:44,y:y0+SP*(i?3.9:1.9),'font-size':17,'font-weight':700,class:'ink','text-anchor':'middle'});x.textContent=t})}
  }
  if(ghostOn)drawGhost();
+ const BP=beamPlan(o);
  o.forEach((p,i)=>{
   const e=p.e,s=Math.floor(p.m/PER),y0=TOP+s*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
   const sl=!pmOn&&sel.has(i);
@@ -509,18 +527,23 @@ function render(){
   const st=e.d-base(),cy=y0+4*SP-st*SP/2;
   for(let q=-2;q>=st;q-=2)el('line',{x1:x-9,x2:x+9,y1:y0+4*SP-q*SP/2,y2:y0+4*SP-q*SP/2,class:'stroke','stroke-width':1.2},g);
   for(let q=10;q<=st;q+=2)el('line',{x1:x-9,x2:x+9,y1:y0+4*SP-q*SP/2,y2:y0+4*SP-q*SP/2,class:'stroke','stroke-width':1.2},g);
-  const fill=e.u<=1;
+  const fill=e.u<2;
   if(namesOn){const nt=el('text',{x:x,y:Math.max(y0+4*SP+30,cy+18),'font-size':11,'text-anchor':'middle',style:'fill:var(--muted)'},g);nt.textContent=NAMES[((e.d%7)+7)%7]+(e.a>0?'\u266F':e.a<0?'\u266D':'')}
   el('ellipse',{cx:x,cy,rx:5.6,ry:4.1,transform:`rotate(-20 ${x} ${cy})`,class:fill?'ink':'stroke','stroke-width':1.6,...(fill?{}:{fill:'none'})},g);
-  if(e.u<4){const up=st<4,sx=up?x+5.1:x-5.1,ey=up?cy-30:cy+30;
+  const bp=BP[i];
+  if(e.u<4&&bp){const sx=bp.up?x+5.1:x-5.1;
+   el('line',{x1:sx,x2:sx,y1:cy,y2:bp.tip,class:'stroke','stroke-width':1.4},g);
+   bp.polys.forEach(pl=>el('polygon',{points:pl,class:'ink'},g))}
+  else if(e.u<4){const up=st<4,sx=up?x+5.1:x-5.1,ey=up?cy-30:cy+30;
    el('line',{x1:sx,x2:sx,y1:cy,y2:ey,class:'stroke','stroke-width':1.4},g);
-   if(e.u<=.5){for(let q=0;q<(e.u===.25?2:1);q++){const f=q*6;el('path',{d:up?`M${sx} ${ey+f}q9 6 6 16`:`M${sx} ${ey-f}q9 -6 6 -16`,class:'stroke','stroke-width':2},g)}}}
+   {const nb=bcN(e.u);for(let q=0;q<nb;q++){const f=q*6;el('path',{d:up?`M${sx} ${ey+f}q9 6 6 16`:`M${sx} ${ey-f}q9 -6 6 -16`,class:'stroke','stroke-width':2},g)}}}
+  if(isDot(e.u))el('circle',{cx:x+10,cy:((st%2)+2)%2===0?cy-SP/2:cy,r:1.8,class:'ink'},g);
   if(e.a){const t=el('text',{x:x-17,y:cy+5,'font-size':15,class:'ink'},g);t.textContent=e.a>0?'\u266F':'\u266D'}
  });
  o.forEach((p,i)=>{
   const e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,bl=LM+(p.m%PER)*MW,x=bl+14+p.dx;
-  if(e.rs)repMark(p.b===0?bl:x-30,y0,1);
-  if(e.re){const nx=o[i+1],last=nx?nx.m!==p.m:p.b+e.u>=4-1e-9,bx=last?bl+MW:x+22;repMark(bx,y0,-1);
+  if(e.rs)repMark(p.b===0?bl:x-p.g,y0,1);
+  if(e.re){const nx=o[i+1],last=p.b+e.u>=4-1e-9,bx=last?bl+MW:Math.min(x+p.g,nx&&nx.m===p.m?(x+LM+(nx.m%PER)*MW+14+nx.dx)/2:1e9);repMark(bx,y0,-1);
    const t=el('text',{x:bx-4,y:y0-8,'font-size':12,'font-weight':700,class:'ink','text-anchor':'end'});t.textContent='×'+e.re}
  });
  if(cur!=null&&!pmOn){if(cur>ev.length)cur=ev.length;let cx=LM+8,cy=TOP;if(cur>0&&pos[cur-1]){cx=pos[cur-1].x+16;cy=TOP+Math.floor(pos[cur-1].m/PER)*SYSH}
@@ -528,12 +551,55 @@ function render(){
  $('endb').hidden=cur==null;
  updateEditUI();
 }
+function qRestD(x,y,k=1){const P=(a,b)=>`${(x+a*k).toFixed(2)} ${(y+b*k).toFixed(2)}`;
+ return `M${P(-3,0)}L${P(3.5,7)}L${P(-3,14)}L${P(2,20.5)}Q${P(-4.5,20.5)} ${P(-3.5,26)}`}
 function restShape(g,x,y0,u){
  if(u===4)el('rect',{x:x-5.5,y:y0+SP,width:11,height:4.5,class:'ink'},g);
  else if(u===2)el('rect',{x:x-5.5,y:y0+2*SP-4.5,width:11,height:4.5,class:'ink'},g);
- else if(u===1)el('path',{d:`M${x-2} ${y0+9}L${x+3} ${y0+16}L${x-3} ${y0+23}L${x+2} ${y0+30}`,class:'stroke','stroke-width':2.2},g);
+ else if(u===1)el('path',{d:qRestD(x,y0+8),class:'stroke','stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'},g);
  else{if(u<.5)el('circle',{cx:x-3,cy:y0+24,r:2.6,class:'ink'},g);el('circle',{cx:x-1,cy:y0+16,r:2.6,class:'ink'},g);el('path',{d:`M${x+3} ${y0+13}L${x-2} ${y0+30}`,class:'stroke','stroke-width':1.8},g)}
 }
+const bcN=u=>u<=.25?2:u<1?1:0;
+const isDot=u=>[.75,1.5,3].some(v=>Math.abs(u-v)<1e-9);
+/* Kiriş kuralları (4/4):
+   - Yalnızca sekizlik ve daha kısa nota kirişlenir; es, uzun nota ya da ölçü sonu kirişi keser.
+   - Kiriş orta ölçü çizgisini (3. vuruş) geçmez.
+   - Yarım ölçüde yalnızca sekizlikler varsa tek kiriş; onaltılık/noktalı değer varsa vuruş vuruş gruplanır.
+   - Sap yönü: porte ortasından en uzak nota belirler; ikinci kiriş onaltılıklarda, tek kalanlarda kısa çentik.
+   - Eğim ilk-son nota arasından hesaplanır, en fazla 1 aralık; ara nota dışarıda kalırsa düz. */
+function beamPlan(o){
+ const plan=[],bs=base(),T=4.2,GP=2.6,E=1e-9;let run=[];
+ const geo=p=>{const y0=TOP+Math.floor(p.m/PER)*SYSH,st=p.e.d-bs;return{x:LM+(p.m%PER)*MW+14+p.dx,y0,st,cy:y0+4*SP-st*SP/2,lv:bcN(p.e.u)}};
+ const emit=ids=>{
+  if(ids.length<2)return;
+  const g=ids.map(i=>({i,...geo(o[i])})),mx=Math.max(...g.map(n=>Math.abs(n.st-4)));
+  const side=g.filter(n=>Math.abs(n.st-4)>=mx-E).reduce((a,n)=>a+Math.sign(n.st-4),0),avg=g.reduce((a,n)=>a+n.st,0)/g.length;
+  const up=side!==0?side<0:avg<4;
+  g.forEach(n=>n.sx=n.x+(up?5.1:-5.1));
+  const f=g[0],l=g[g.length-1],lvMax=Math.max(...g.map(n=>n.lv)),minL=33+(lvMax-1)*5;
+  let d=Math.max(-SP,Math.min(SP,(l.cy-f.cy)*.5));
+  if(g.slice(1,-1).some(n=>up?n.cy<Math.min(f.cy,l.cy)-E:n.cy>Math.max(f.cy,l.cy)+E))d=0;
+  const sl=d/(l.sx-f.sx);let y1=up?Infinity:-Infinity;
+  g.forEach(n=>{const nd=up?Math.min(n.cy-minL,n.y0+2*SP):Math.max(n.cy+minL,n.y0+2*SP),y=nd-sl*(n.sx-f.sx);y1=up?Math.min(y1,y):Math.max(y1,y)});
+  const Y=x=>y1+sl*(x-f.sx),sg=up?1:-1;
+  const pts=(xa,xb,k)=>{const a=Y(xa)+sg*k*(T+GP),b=Y(xb)+sg*k*(T+GP);return`${xa},${a} ${xb},${b} ${xb},${b+sg*T} ${xa},${a+sg*T}`};
+  g.forEach((n,k)=>{
+   const polys=[],nx=g[k+1],pv=g[k-1];
+   if(nx){polys.push(pts(n.sx,nx.sx,0));if(n.lv>=2&&nx.lv>=2)polys.push(pts(n.sx,nx.sx,1))}
+   if(n.lv>=2&&!(nx&&nx.lv>=2)&&!(pv&&pv.lv>=2)){
+    const dir=k===0?1:k===g.length-1?-1:((o[n.i].b+E)%1<.5-E?1:-1);
+    polys.push(pts(n.sx,n.sx+dir*8,1))}
+   plan[n.i]={up,tip:Y(n.sx),polys}});
+ };
+ const flush=()=>{
+  const half={};run.forEach(i=>(half[Math.floor((o[i].b+E)/2)]=half[Math.floor((o[i].b+E)/2)]||[]).push(i));
+  Object.values(half).forEach(h=>{
+   if(h.every(i=>Math.abs(o[i].e.u-.5)<E))emit(h);
+   else{const bt={};h.forEach(i=>(bt[Math.floor(o[i].b+E)]=bt[Math.floor(o[i].b+E)]||[]).push(i));Object.values(bt).forEach(emit)}});
+  run=[]};
+ o.forEach((p,i)=>{const ok=!p.e.r&&bcN(p.e.u)>0;if(!ok||(run.length&&o[run[0]].m!==p.m))flush();if(ok)run.push(i)});
+ flush();
+ return plan}
 function label(e){if(e.r)return 'Es';return NAMES[((e.d%7)+7)%7]+(4+Math.floor(e.d/7))+(e.a>0?'♯':e.a<0?'♭':'')}
 let bus=null;
 function mkCtx(){const C=window.AudioContext||window.webkitAudioContext;try{return new C({latencyHint:'playback'})}catch(e){return new C()}}
@@ -762,7 +828,8 @@ const prompterState={
  countdownSeconds:3, restMode:'symbol', countdownUntil:0,
  audioEnabled:false, audioScope:'selected', audioStream:[], audioCursor:0,
  audioStartTime:0, audioCursorBeat:0, metronomeEnabled:false, metronomeBpm:120,
- metroNextTime:0, metroCount:0, loopEnabled:false, loopStart:0, loopEnd:0, previewEnabled:true, size:'medium', display:'both', wake:false, wakeLock:null
+ metroNextTime:0, metroCount:0, loopEnabled:false, loopStart:0, loopEnd:0, previewEnabled:true, size:'medium', display:'both', wake:false, wakeLock:null,
+ audioLatency:0
 };
 function buildPrompterStream(layerIndex=L){
  const layer=layers[layerIndex];
@@ -847,11 +914,94 @@ function prompterSnapshot(beat){
  return {beat,current,next,index};
 }
 function emitPrompterTick(beat){
- const snapshot=prompterSnapshot(beat);
+ // Ses için gerçek beat kullanılır (pump fonksiyonları); görsel, kulaklık gecikmesi kadar geride kalır.
+ const P=prompterState;
+ const dBeats=P.audioEnabled?((Number(P.audioLatency)||0)/1000)*(P.bpm/60):0;
+ // Görsel, bu geçişin başladığı beat'in (başlangıç / döngü başı) gerisine inmez.
+ const visualBeat=Math.max(P.startBeat||0,beat-dBeats);
+ const snapshot=prompterSnapshot(visualBeat);
  prompterState.currentIndex=snapshot.index??-1;
  document.dispatchEvent(new CustomEvent('porte-prompter-tick',{detail:snapshot}));
  return snapshot;
 }
+
+// ---- Kulaklık modu: ses gecikmesi ölçümü ve ayarı ----
+let hmMeasurements=[],hmBeepStart=0,hmTimer=null,hmBeepT=null;
+function hmSync(){
+ const v=Math.max(0,Math.min(500,Math.round(Number(prompterState.audioLatency)||0)));
+ prompterState.audioLatency=v;
+ if($('hmSlider'))$('hmSlider').value=v;
+ if($('hmVal'))$('hmVal').textContent=v+' ms';
+}
+function hmState(name){$('hmIntro').hidden=name!=='intro';$('hmMeas').hidden=name!=='measuring';$('hmRes').hidden=name!=='result'}
+function hmReset(){$('hmTap').hidden=true;$('hmHint').textContent='Sesi duyduğunda butona bas.';hmState('measuring')}
+function hmShowCountdown(n){$('hmCount').textContent=String(n)}
+function hmShowTapButton(){$('hmCount').textContent='♪';$('hmTap').hidden=false;try{$('hmTap').focus()}catch(e){}}
+function hmOpen(){
+ if(playing)stopPlay();
+ if(prompterState.active)stopPrompterClock();
+ hmMeasurements=[];hmSync();hmState('intro');$('hm').hidden=false;
+ try{$('hmGo').focus()}catch(e){}
+}
+function hmClose(){clearInterval(hmTimer);clearTimeout(hmBeepT);hmTimer=null;hmBeepT=null;$('hm').hidden=true}
+function hmRound(){
+ clearInterval(hmTimer);clearTimeout(hmBeepT);
+ hmReset();
+ if(!ctx)ctx=mkCtx();
+ if(ctx.state==='suspended')ctx.resume();
+ let n=3;hmShowCountdown(n);
+ hmTimer=setInterval(()=>{
+  n--;
+  if(n>0){hmShowCountdown(n);return}
+  clearInterval(hmTimer);hmTimer=null;
+  hmShowCountdown('Hazır');
+  hmBeepT=setTimeout(()=>{
+   const t=ctx.currentTime;
+   const osc=ctx.createOscillator(),g=ctx.createGain();
+   osc.type='sine';osc.frequency.value=1000;
+   g.gain.setValueAtTime(0,t);
+   g.gain.linearRampToValueAtTime(.4,t+.005);
+   g.gain.setTargetAtTime(0,t+.08,.05);
+   osc.connect(g);g.connect(getBus());
+   hmBeepStart=performance.now();
+   osc.start(t);osc.stop(t+.2);
+   hmShowTapButton();
+  },600);
+ },1000);
+}
+function hmStart(){hmMeasurements=[];hmRound()}
+function hmOnTap(){
+ if($('hmTap').hidden)return;
+ const measured=performance.now()-hmBeepStart;
+ $('hmTap').hidden=true;
+ hmMeasurements.push(measured);
+ hmShowResult(measured,hmMeasurements.length);
+}
+function hmEstimate(){
+ // Medyan, uç değerlere karşı daha sağlam
+ const sorted=[...hmMeasurements].sort((a,b)=>a-b);
+ const median=sorted[Math.floor(sorted.length/2)];
+ const reactionEstimate=200; // ms
+ return {median,latency:Math.max(0,Math.min(500,Math.round(median-reactionEstimate)))};
+}
+function hmShowResult(measured,count){
+ const e=hmEstimate();
+ $('hmResTxt').textContent='Ölçüm '+count+': '+Math.round(measured)+' ms. Tahmini gecikme: '+e.latency+' ms'+(count>1?' ('+count+' ölçümün medyanı)':'')+'. Daha sağlam sonuç için birkaç kez dene.';
+ hmState('result');
+}
+function hmApply(){
+ prompterState.audioLatency=hmEstimate().latency;
+ hmClose();hmSync();
+ $('st').textContent='Kulaklık gecikmesi: '+prompterState.audioLatency+' ms';
+}
+$('hmGo').onclick=hmStart;
+$('hmRetry').onclick=hmRound;
+$('hmApply').onclick=hmApply;
+$('hmCancel0').onclick=hmClose;$('hmCancel1').onclick=hmClose;
+$('hmTap').addEventListener('pointerdown',e=>{e.preventDefault();hmOnTap()});
+$('hmTap').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hmOnTap()}});
+$('hmSlider').addEventListener('input',e=>{prompterState.audioLatency=Number(e.target.value)||0;$('hmVal').textContent=prompterState.audioLatency+' ms'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hm').hidden)hmClose()});
 function currentPrompterBeat(){
  if(!prompterState.active)return prompterState.pausedBeat||0;
  if(prompterState.countdownTimer!==null)return prompterState.startBeat;
@@ -1004,7 +1154,7 @@ function prompterStaffSvg(n,small=false,restMode=prompterState.restMode){
  for(let i=0;i<5;i++){const y=mid-2*step+i*step;s+=`<line x1="${small?7:22}" x2="${w-(small?7:22)}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="${small?1:1.5}"/>`}
  s+=`<text x="${small?10:28}" y="${mid+step*1.5}" font-size="${small?30:64}" fill="var(--ink)">${clef==='F'?'𝄢':'𝄞'}</text>`;
  if(n){
-  if(n.isRest){if(restMode!=='text')s+=`<text x="${w/2}" y="${mid+9}" text-anchor="middle" font-size="${small?23:46}" fill="var(--ink)">𝄽</text>`}
+  if(n.isRest){if(restMode!=='text'){if(n.duration===1){const k=step/10;s+=`<path d="${qRestD(w/2,mid-2*step+.8*step,k)}" fill="none" stroke="var(--ink)" stroke-width="${(2.4*k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`}else s+=`<text x="${w/2}" y="${mid+9}" text-anchor="middle" font-size="${small?23:46}" fill="var(--ink)">𝄽</text>`}}
   else{
    const y=mid+2*step-(n.note.d-baseD)*(step/2),x=w*(small?.66:.63),fill=n.duration<=1?'var(--ink)':'var(--card)';
    if(n.note.d-baseD>4||n.note.d-baseD<0){const ledgerY=mid+2*step-Math.floor((n.note.d-baseD)/2)*step;s+=`<line x1="${x-17}" x2="${x+17}" y1="${ledgerY}" y2="${ledgerY}" stroke="var(--ink)" stroke-width="1.5"/>`}
@@ -1297,7 +1447,7 @@ async function saveSc(){
  doSave(name,id)
 }
 async function doSave(name,id){
- commit();const rec={name,bpm:+$('bpm').value,l:JSON.parse(JSON.stringify(layers)),t:Date.now(),prompter:{bpm:prompterState.bpm,countdownSeconds:prompterState.countdownSeconds,lookAhead:prompterState.lookAhead,restMode:prompterState.restMode,audioEnabled:prompterState.audioEnabled,audioScope:prompterState.audioScope,metronomeEnabled:prompterState.metronomeEnabled,metronomeBpm:prompterState.metronomeBpm,previewEnabled:prompterState.previewEnabled,size:prompterState.size,display:prompterState.display,wake:prompterState.wake,loopEnabled:prompterState.loopEnabled,loopStart:prompterState.loopStart,loopEnd:prompterState.loopEnd}};
+ commit();const rec={name,bpm:+$('bpm').value,l:JSON.parse(JSON.stringify(layers)),t:Date.now(),prompter:{bpm:prompterState.bpm,countdownSeconds:prompterState.countdownSeconds,lookAhead:prompterState.lookAhead,restMode:prompterState.restMode,audioEnabled:prompterState.audioEnabled,audioScope:prompterState.audioScope,metronomeEnabled:prompterState.metronomeEnabled,metronomeBpm:prompterState.metronomeBpm,previewEnabled:prompterState.previewEnabled,size:prompterState.size,display:prompterState.display,wake:prompterState.wake,loopEnabled:prompterState.loopEnabled,loopStart:prompterState.loopStart,loopEnd:prompterState.loopEnd,audioLatency:prompterState.audioLatency}};
  try{
   if(store)await store.doc(id).set(rec);
   else localStorage.setItem('porte.scores',JSON.stringify([{id,...rec},...saved.filter(x=>x.id!==id&&!x.preset)]));
@@ -1305,7 +1455,7 @@ async function doSave(name,id){
  }catch(e){$('st').textContent='Kaydedilemedi: bu tarayıcıda kayıt kullanılamıyor.'}
  loadList();
 }
-function openSc(id){const r=saved.find(x=>x.id===id);if(!r)return;snap();prompterState.pausedBeat=0;prompterState.startBeat=0;prompterState.loopEnabled=false;prompterState.loopStart=0;prompterState.loopEnd=0;if(r.prompter)Object.assign(prompterState,r.prompter);prompterState.pausedBeat=0;prompterState.startBeat=0;layers=JSON.parse(JSON.stringify(r.l||[{ev:r.ev||[],clef:'G'},{ev:[],clef:'F'}]));L=0;ev=layers[0].ev;layerUI();$('bpm').value=r.bpm||100;$('bv').textContent=$('bpm').value;$('nm').value=r.name;sel.clear();cur=null;render();$('st').textContent='“'+r.name+'” açıldı.'}
+function openSc(id){const r=saved.find(x=>x.id===id);if(!r)return;snap();prompterState.pausedBeat=0;prompterState.startBeat=0;prompterState.loopEnabled=false;prompterState.loopStart=0;prompterState.loopEnd=0;if(r.prompter)Object.assign(prompterState,r.prompter);prompterState.pausedBeat=0;prompterState.startBeat=0;layers=JSON.parse(JSON.stringify(r.l||[{ev:r.ev||[],clef:'G'},{ev:[],clef:'F'}]));L=0;ev=layers[0].ev;layerUI();hmSync();$('bpm').value=r.bpm||100;$('bv').textContent=$('bpm').value;$('nm').value=r.name;sel.clear();cur=null;render();$('st').textContent='“'+r.name+'” açıldı.'}
 async function delSc(id){try{if(store)await store.doc(id).delete();else localStorage.setItem('porte.scores',JSON.stringify(saved.filter(x=>x.id!==id&&!x.preset)))}catch(e){}loadList()}
 function showList(){
  const box=$('lst');box.innerHTML='';
@@ -1335,7 +1485,7 @@ async function play(st,T){
   if(x.t<T0-1e-9)return;
   const w=(x.t-T0)*spb;end=Math.max(end,w+x.e.u*spb);
   if(!x.e.r)q.push({w,m:midi(x.e),l:x.e.u*spb*.95,k});
-  timers.push(setTimeout(()=>{if(playing){if(k===L)hot=x.i;else hotG=x.i;paintHot();follow()}},w*1000));
+  timers.push(setTimeout(()=>{if(playing){if(k===L)hot=x.i;else hotG=x.i;paintHot();follow()}},w*1000+(Number(prompterState.audioLatency)||0)));
  }));
  if($('metroOn').checked){
   const bpm=Math.max(20,Math.min(300,Number($('metroBpm').value)||120)),step=60/bpm;
@@ -1446,6 +1596,107 @@ document.addEventListener('keydown',e=>{
 });
 $('voiceProfile').addEventListener('change',e=>{layers[0].voice=e.target.value==='piano'?'piano':'flute';if(!playing){try{beep(72,.6)}catch(err){}}});
 layerUI();render();initStore();
+
+/* ===== MİKROFON: perde algılama (YIN), anlık geri bildirim, "beni takip et" ===== */
+const MIC={on:false,stream:null,an:null,buf:null,timer:0,hist:[],midi:null,rms:0};
+const FB={cls:'',bad:0,idx:-2,t0:0},FOL={run:false,i:-1,cand:0,dip:false,peak:0,restUntil:0};
+const mName=m=>{const n=Math.round(m);return['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'][((n%12)+12)%12]+(Math.floor(n/12)-1)};
+function yinHz(b,sr){
+ const lo=Math.floor(sr/2400),hi=Math.floor(sr/190),W=b.length-hi;if(W<256)return -1;
+ let mean=0;for(let i=0;i<b.length;i++)mean+=b[i];mean/=b.length;
+ const x=new Float32Array(b.length);for(let i=0;i<b.length;i++)x[i]=b[i]-mean;
+ const d=new Float32Array(hi+1);d[0]=1;let run=0;
+ for(let t=1;t<=hi;t++){let q=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];q+=v*v}run+=q;d[t]=run>0?q*t/run:1}
+ let t0=-1;for(let t=Math.max(2,lo);t<hi;t++){if(d[t]<.15){while(t+1<hi&&d[t+1]<d[t])t++;t0=t;break}}
+ if(t0<0)return -1;
+ const a=d[t0-1],c=d[t0+1],den=2*(2*d[t0]-a-c);
+ return sr/(t0+(den?(a-c)/den:0))}
+async function micStart(){
+ if(MIC.on)return true;
+ try{
+  ctx=ctx||mkCtx();if(ctx.state==='suspended')await ctx.resume();
+  MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const src=ctx.createMediaStreamSource(MIC.stream),hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();
+  hp.type='highpass';hp.frequency.value=180;lp.type='lowpass';lp.frequency.value=3200;
+  MIC.an=ctx.createAnalyser();MIC.an.fftSize=2048;MIC.an.smoothingTimeConstant=0;MIC.buf=new Float32Array(2048);
+  src.connect(hp);hp.connect(lp);lp.connect(MIC.an);
+  MIC.on=true;MIC.hist=[];MIC.midi=null;MIC.timer=setInterval(micTick,30);return true;
+ }catch(e){micStop();const n=e&&e.name||'';
+  const t=!navigator.mediaDevices?'Bu pencerede mikrofon API\'si yok (güvenli bağlantı gerekir).':n==='NotAllowedError'?'Mikrofon izni yok. Sayfa HTTPS adresinden açılmalı; tarayıcıda ve Android ayarlarında mikrofon izni açık olmalı.':n==='NotFoundError'?'Mikrofon bulunamadı.':n==='NotReadableError'?'Mikrofon başka bir uygulama tarafından kullanılıyor.':'Mikrofon açılamadı: '+(e&&e.message||n||e);
+  $('prCents').textContent=t;$('prStatus').textContent=t;return false}}
+function micStop(){clearInterval(MIC.timer);MIC.timer=0;if(MIC.stream)MIC.stream.getTracks().forEach(t=>t.stop());MIC.stream=null;MIC.an=null;MIC.on=false;MIC.hist=[];MIC.midi=null}
+function micRead(){
+ MIC.an.getFloatTimeDomainData(MIC.buf);let q=0;for(let i=0;i<MIC.buf.length;i++)q+=MIC.buf[i]*MIC.buf[i];
+ const r=MIC.rms=Math.sqrt(q/MIC.buf.length);
+ if(r<.01){MIC.hist=[];MIC.midi=null;return}
+ const hz=yinHz(MIC.buf,ctx.sampleRate);
+ if(hz<=0){MIC.midi=null;return}
+ MIC.hist.push(69+12*Math.log2(hz/440));if(MIC.hist.length>5)MIC.hist.shift();
+ const o=[...MIC.hist].sort((a,b)=>a-b);MIC.midi=o[o.length>>1]}
+function setFb(c,t){const p=$('prompter');['fb-ok','fb-near','fb-bad'].forEach(k=>p.classList.toggle(k,k===c));$('prCents').textContent=t||''}
+function fbApply(cur){
+ if(performance.now()-FB.t0<120)return;
+ if(!cur||cur.isRest||MIC.midi==null){FB.cls='';setFb('');return}
+ const c=(MIC.midi-cur.midi)*100,dc=((c%1200)+1800)%1200-600,ac=Math.abs(c);
+ let k=ac<15?'fb-ok':ac<50?'fb-near':'fb-bad',t=(ac>=50?mName(MIC.midi)+' · ':'')+(c>=0?'+':'')+Math.round(c)+' cent';
+ if(ac>=50&&Math.abs(dc)<50){k='fb-near';t='Oktav farkı'}
+ if(FB.cls==='fb-ok'&&k!=='fb-ok'){if(++FB.bad<6)return}else FB.bad=0;
+ FB.cls=k;setFb(k,t)}
+function micTick(){
+ if(!MIC.on||!prompterOpen)return;
+ micRead();
+ const P=prompterState,m=$('prMic').value;
+ if(m==='follow'){followStep();return}
+ if(m!=='fb'||!P.active){setFb('');return}
+ if(P.currentIndex!==FB.idx){FB.idx=P.currentIndex;FB.t0=performance.now()}
+ fbApply(P.stream[P.currentIndex])}
+function followShow(){
+ const P=prompterState,s=P.stream,i=FOL.i,cur=s[i]||null;
+ P.currentIndex=i;invalidatePrompterRender();
+ renderPrompter({beat:cur?cur.beat:0,current:cur,next:s.slice(i+1,i+1+P.lookAhead),index:i});
+ if(!cur){FOL.run=false;$('prPlay').textContent='▶ Baştan';$('prSkip').hidden=true;setFb('')}}
+function followGo(i){
+ const P=prompterState,n=P.stream[i],now=performance.now();
+ FOL.i=i;FOL.cand=0;FOL.dip=false;FOL.peak=MIC.rms;FB.t0=now;FB.cls='';
+ if(n&&n.isRest)FOL.restUntil=now+n.duration*60000/P.bpm;
+ followShow()}
+function followSkip(){if(FOL.run&&prompterState.stream[FOL.i])followGo(FOL.i+1)}
+function followStep(){
+ const s=prompterState.stream,now=performance.now(),exp=s[FOL.i];
+ if(!FOL.run||!exp)return;
+ FOL.peak=Math.max(MIC.rms,FOL.peak*.97);
+ if(MIC.rms<.012||MIC.rms<.5*FOL.peak)FOL.dip=true;
+ if(exp.isRest){ // es: BPM'e göre süre dolunca ya da sonraki nota erken çalınırsa devam
+  const nx=s.slice(FOL.i+1).find(n=>!n.isRest);
+  if(now>=FOL.restUntil||(nx&&MIC.midi!=null&&Math.abs(MIC.midi-nx.midi)<.7))followGo(FOL.i+1);
+  return}
+ const prev=s[FOL.i-1],rep=prev&&!prev.isRest&&prev.midi===exp.midi; // aynı notanın tekrarı için atak (nefes/dil kesintisi) şart
+ if(MIC.midi!=null&&Math.abs(MIC.midi-exp.midi)<.7&&(!rep||FOL.dip)){
+  if(!FOL.cand)FOL.cand=now;
+  if(now-FOL.cand>60){followGo(FOL.i+1);return}
+ }else FOL.cand=0;
+ fbApply(exp)}
+async function followToggle(){
+ const P=prompterState;
+ if(FOL.run){FOL.run=false;$('prPlay').textContent='▶ Devam';$('prSkip').hidden=true;setFb('');return}
+ if(!(await micStart()))return;
+ P.bpm=Math.max(20,Math.min(300,Number($('prBpm').value)||80));
+ P.lookAhead=Math.max(1,Math.min(8,Number($('prLookAhead').value)||4));P.restMode=$('prRest').value;
+ if(FOL.i<0||FOL.i>=P.stream.length){P.stream=buildPrompterStream(L);FOL.i=0}
+ if(!P.stream.length){$('prStatus').textContent='Bu katmanda gösterilecek nota bulunamadı.';return}
+ FOL.run=true;$('prPlay').textContent='Ⅱ Duraklat';$('prSkip').hidden=false;followGo(FOL.i)}
+$('prMic').addEventListener('change',async()=>{
+ const v=$('prMic').value;FOL.run=false;FOL.i=-1;FB.cls='';setFb('');$('prSkip').hidden=true;
+ if(prompterState.active)stopPrompterClock();
+ $('prPlay').textContent='▶ Oynat';prompterState.currentIndex=-1;
+ if(v==='off')micStop();
+ else if(!(await micStart())){$('prMic').value='off';return}
+ invalidatePrompterRender();prompterState.stream=buildPrompterStream(L);prompterState.snapshotCursor=0;renderPrompter(prompterSnapshot(0));
+ if(v!=='off')$('prStatus').textContent=(v==='follow'?'Takip: Başlat\'a bas, ilk notayı çal. ':'Geri bildirim: Oynat\'a bas. ')+'Kulaklık takman önerilir.'});
+{const _tp=togglePrompter,_rp=restartPrompter,_cp=closePrompter;
+ togglePrompter=function(){return $('prMic').value==='follow'?followToggle():_tp()};
+ restartPrompter=function(){if($('prMic').value==='follow'){FOL.run=false;FOL.i=-1;return followToggle()}return _rp()};
+ closePrompter=function(){FOL.run=false;FOL.i=-1;micStop();setFb('');$('prMic').value='off';$('prSkip').hidden=true;return _cp()}}
 </script>
 </body>
 </html>
