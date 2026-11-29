@@ -390,6 +390,7 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 <button onclick="clearSel()" aria-label="Seçimi kapat" title="Kapat">✕</button>
 </div>
 </div>
+<label class="edit-lyric" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">Söz <input id="lyricInput" type="text" maxlength="40" placeholder="Hece / kelime" aria-label="Seçili notanın şarkı sözü" style="width:150px;min-width:110px"><button type="button" onclick="applyLyric()">Sözü uygula</button></label>
 <div class="edit-more" id="edMorePanel" hidden>
 <button aria-pressed="false" id="chordModeBtn" onclick="toggleChordMode()" title="Seçili nota ile aynı anda çalacak nota ekle">Aynı ana nota ekle</button>
 <button onclick="insHere()" title="Seçimden sonra ekle">Seçimden sonra ekle</button>
@@ -427,7 +428,7 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 </div>
 </section><section class="settings-card settings-wide">
 <div class="settings-card-head"><div><h3>Katman ve görünüm</h3><p>Aktif porteyi ve nota görünümünü seç.</p></div></div>
-<div class="row setting-buttons"><button id="lyr" onclick="nextLayer()">Katman: 1/2</button><button id="clf" onclick="toggleClef()">Anahtar: Sol</button><button aria-pressed="false" id="gst" onclick="toggleGhost()">Saydam katman: Kapalı</button><button aria-pressed="false" id="nmb" onclick="toggleNames()">Notaları isimlendir: Kapalı</button><label class="voice-pick">Ölçü <select id="tsSel"></select></label><label class="voice-pick" id="vpWrap">Ses <select id="voiceProfile"><option value="flute">Flüt</option><option value="piano">Piyano</option><option value="guitar">Gitar</option></select></label></div>
+<div class="row setting-buttons"><button id="lyr" onclick="nextLayer()">Katman: 1/5</button><button id="clf" onclick="toggleClef()">Anahtar: Sol</button><button aria-pressed="false" id="gst" onclick="toggleGhost()">Saydam katman: Kapalı</button><button aria-pressed="false" id="nmb" onclick="toggleNames()">Notaları isimlendir: Kapalı</button><label class="voice-pick">Ölçü <select id="tsSel"></select></label><label class="voice-pick">Armür <select id="ksSel"></select></label><label class="voice-pick" id="vpWrap">Ses <select id="voiceProfile"><option value="flute">Flüt</option><option value="piano">Piyano</option><option value="guitar">Gitar</option></select></label></div>
 <div class="volume-row">
 <label class="volume-main"><span id="vt">Ses seviyesi (Katman 1)</span><input id="vol" max="150" min="0" type="range" value="100"/><span id="vv">%100</span></label>
 <div aria-label="Hazır ses seviyeleri" class="volume-presets">
@@ -441,12 +442,12 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 <p class="status" id="st">Dokunduğun yere nota eklenir.</p>
 </section>
 <div class="panel" style="margin-top:12px">
-<div class="row"><input id="nm" maxlength="40" placeholder="Parça adı" style="flex:1;min-width:140px" type="text"/><button class="primary" onclick="saveSc()">Kaydet</button><button onclick="exportMidi()">MIDI indir</button><button onclick="$('midiIn').click()" type="button">MIDI içe aktar</button><input accept=".mid,.midi,audio/midi,audio/x-midi" hidden id="midiIn" type="file"/><button onclick="exportMusicXml()" type="button">MusicXML indir</button><button onclick="$('xmlIn').click()" type="button">MusicXML içe aktar</button><input accept=".xml,.musicxml,.mxl,application/xml,text/xml,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml" hidden id="xmlIn" type="file"/><button onclick="exportPNG()" type="button">PNG</button><button onclick="exportPDF()" type="button">PDF</button><button onclick="shareLink()" type="button">🔗 Bağlantı</button></div>
+<div class="row"><input id="nm" maxlength="40" placeholder="Kayıt adı" aria-label="Kayıt adı" style="flex:1;min-width:130px" type="text"/><input id="pieceTitle" maxlength="100" placeholder="Parça başlığı (isteğe bağlı)" aria-label="Parça başlığı" style="flex:1;min-width:150px" type="text"/><input id="composer" maxlength="80" placeholder="Besteci (isteğe bağlı)" aria-label="Besteci" style="flex:1;min-width:130px" type="text"/><button class="primary" onclick="saveSc()">Kaydet</button><button onclick="exportMidi()">MIDI indir</button><button onclick="$('midiIn').click()" type="button">MIDI içe aktar</button><input accept=".mid,.midi,audio/midi,audio/x-midi" hidden id="midiIn" type="file"/><button onclick="exportMusicXml()" type="button">MusicXML indir</button><button onclick="$('xmlIn').click()" type="button">MusicXML içe aktar</button><input accept=".xml,.musicxml,.mxl,application/xml,text/xml,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml" hidden id="xmlIn" type="file"/><button onclick="exportPNG()" type="button">PNG</button><button onclick="exportPDF()" type="button">PDF</button><button onclick="shareLink()" type="button">🔗 Bağlantı</button></div>
 <div class="lst" id="lst"></div>
 </div>
 <details class="about" style="margin-top:24px;color:var(--muted)">
 <summary style="cursor:pointer">Porte nedir?</summary>
-<p>Porte, tarayıcıda çalışan ücretsiz bir nota yazma programı ve prompterdır. Porteye dokunarak ya da Solfej tuşlarıyla nota yazabilir, iki katmanlı partisyonlar hazırlayabilir, tekrar, volta, bağ ve tempo değişimi ekleyebilirsin.</p>
+<p>Porte, tarayıcıda çalışan ücretsiz bir nota yazma programı ve prompterdır. Porteye dokunarak ya da Solfej tuşlarıyla nota yazabilir, beş katmana kadar partisyonlar hazırlayabilir, tekrar, volta, bağ ve tempo değişimi ekleyebilirsin.</p>
 <p>Yazdığın notayı flüt ya da piyano sesiyle dinleyebilir, metronomla çalışabilir, prompter modunda partisyonu çalarken takip edebilirsin. Bluetooth kulaklık için gecikme ölçümü bulunur. MIDI ve MusicXML içe/dışa aktarma, PNG ve PDF çıktı desteklenir; internet bağlantısı olmadan yazdığın notalar tarayıcında saklanır.</p>
 </details>
 </main>
@@ -512,8 +513,17 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 </div>
 <script>
 let TS=[4,4];const TSL=[[2,2],[3,2],[4,2],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4],[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[9,8],[10,8],[11,8],[12,8],[15,8]],MB=()=>TS[0]*4/TS[1],tsOk=t=>Array.isArray(t)&&TSL.some(x=>x[0]===+t[0]&&x[1]===+t[1]),tsTxt=t=>t[0]+'/'+t[1];
-const SP=10,MW=190,PER=4,LM=58,W=LM+MW*PER+12,TOP=60;let SYSH=130;
+const SP=10,MW=190,PER=4,TOP=60;let LM=58,W=LM+MW*PER+12,SYSH=130; // LM/W armüre göre genişler (setKS)
 const NAMES=['Do','Re','Mi','Fa','Sol','La','Si'],SEMI=[0,2,4,5,7,9,11];
+/* --- Armür (tonalite): KS=+1…+7 diyez, −1…−7 bemol. Notalar mutlak perde (d,a) saklar; armür yalnızca gösterimi ve girişteki varsayılan aksidanı belirler. --- */
+let KS=0;
+const KS_ORD=[[3,0,4,1,5,2,6],[6,2,5,1,4,0,3]], // diyez: Fa Do Sol Re La Mi Si · bemol: Si Mi La Re Sol Do Fa (harf indeksi, Do=0)
+ KS_POS=[[[10,7,11,8,5,9,6],[6,9,5,8,4,7,3]],[[-4,-7,-3,-6,-9,-5,-8],[-8,-5,-9,-6,-10,-7,-4]]], // [Sol|Fa anahtarı][diyez|bemol] → portedeki perde (d)
+ keyAcc=d=>{if(!KS)return 0;const i=KS_ORD[KS>0?0:1].indexOf(((d%7)+7)%7);return i>=0&&i<Math.abs(KS)?(KS>0?1:-1):0},
+ accSign=n=>{if(n.r)return '';const a=n.a||0,k=keyAcc(n.d);return a===k?'':a>0?'\u266F':a<0?'\u266D':'\u266E'}, // armürle çakışmayan aksidanı yaz
+ accFor=d=>acc==='k'?keyAcc(d):acc,
+ ksW=()=>KS?9*Math.abs(KS)+6:0;
+function setKS(v){KS=Math.max(-7,Math.min(7,Math.round(+v)||0));LM=58+ksW();W=LM+MW*PER+12;if(!KS&&acc==='k')acc=0}
 const DURS=[['Birlik',4],['İkilik',2],['Dörtlük',1],['Sekizlik',.5],['Onaltılık',.25]];
 const dfN=(d,u,a)=>({d,a:a||0,u}),dfR=u=>({r:1,u,d:0,a:0});
 const dfS=()=>[dfN(5,.25,1),dfN(6,.25),dfN(7,1),dfR(1),dfN(11,.5),dfN(9,.5),dfN(9,.5)],dfA=()=>[dfN(8,.5),dfN(7,1),dfR(1),dfN(11,.5),dfN(9,.5),dfN(9,.5)],dfB=()=>[dfN(8,.25),dfN(8,.25,1),dfN(9,1),dfR(1),dfN(11,.5),dfN(9,.5),dfN(9,.5)],dfC=()=>[8,7,5,7,8,7,5,7].map(d=>dfN(d,.5)),dfD=()=>[dfR(.5),dfN(-3,.5),dfN(-5,.5),dfN(-5,.5),dfR(.5),dfN(-2,.5,1),dfN(-1,.5),dfN(0,.5)];
@@ -576,7 +586,7 @@ const PRESETS=(()=>{
   ]}
  ];
 })();
-let dur=1,acc=0,rest=false,hot=-1,playing=false,ctx=null,inp='staff',oct=4,sel=new Set(),clip=[],hist=[],pos=[],cur=null,store=null,saved=[],layers=[{ev:ev,clef:'G'},{ev:dfBass,clef:'F'}],L=0,redo=[],timers=[],outNode=null,ghostOn=false,namesOn=false,lgs=[],hotG=-1,multiSelect=false,chordMode=false;
+let dur=1,acc=0,rest=false,hot=-1,playing=false,ctx=null,inp='staff',oct=4,sel=new Set(),clip=[],hist=[],pos=[],cur=null,store=null,saved=[],layers=[{ev:ev,clef:'G'},{ev:dfBass,clef:'F'},{ev:[],clef:'G'},{ev:[],clef:'G'},{ev:[],clef:'G'}],L=0,redo=[],timers=[],outNode=null,ghostOn=false,namesOn=false,lgs=[],hotG=-1,multiSelect=false,chordMode=false;
 const $=id=>document.getElementById(id),msv=$('sc'),psv=$('psv'),NS='http://www.w3.org/2000/svg';let svg=msv,pmOn=false,pPos=0,pS=0,pB=0,pSpb=.6,pTM=null,ctlT=0;
 const midiPitch=(d,a=0)=>12*(4+Math.floor(d/7)+1)+SEMI[((d%7)+7)%7]+a;
 const midi=e=>midiPitch(e.d,e.a||0);
@@ -585,7 +595,7 @@ const midis=e=>pitches(e).map(n=>midiPitch(n.d,n.a||0));
 const freq=m=>440*Math.pow(2,(m-69)/12);
 function el(n,a,p){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);(p||svg).appendChild(x);return x}
 function layout(){const MBv=MB();let m=0,b=0;const o=ev.map(e=>{if(b+e.u>MBv+1e-9){m++;b=0}const p={e,m,b};b+=e.u;return p});if(b>=MBv-1e-9)m++;
- {const gS=e=>e.a?32:21,gE=e=>(isDot(e.u)||(!e.r&&e.u<1&&e.d-base()<4))?30:21;let op=null;
+ {const gS=e=>accSign(e)?32:21,gE=e=>(isDot(e.u)||(!e.r&&e.u<1&&e.d-base()<4))?30:21;let op=null;
   o.forEach(p=>{if(p.e.rs){op=p;p.g=gS(p.e)}if(p.e.re){const g=op?Math.max(op.g,gE(p.e)):gE(p.e);if(op)op.g=g;p.g=g;op=null}})}
  const gr={};o.forEach(p=>(gr[p.m]=gr[p.m]||[]).push(p));
  Object.values(gr).forEach(a=>{const wf=u=>10+u*22,tot=a.reduce((s,p)=>s+wf(p.e.u),0),bt=a.reduce((s,p)=>s+p.e.u,0),k=bt>=MBv-1e-9?(MW-28)/tot:Math.min((MW-28)/tot,1.4);let c=0;a.forEach(p=>{const w=wf(p.e.u)*k;p.dx=c+w/2;c+=w});
@@ -627,7 +637,7 @@ function paintHot(){ // yalnızca önceki ve yeni notayı günceller
 }
 function render(){
  const{o,n}=layout();let S=Math.ceil(n/PER);
- if(ghostOn){const old=ev;ev=layers[1-L].ev;const n2=layout().n;ev=old;S=Math.max(S,Math.ceil(n2/PER))}
+ if(ghostOn){const old=ev;ev=layers[(L+1)%layers.length].ev;const n2=layout().n;ev=old;S=Math.max(S,Math.ceil(n2/PER))}
  pos=[];noteG=[];ghostG=[];
  svg.setAttribute('viewBox',`0 0 ${W} ${TOP+(S-1)*SYSH+SP*4+50}`);svg.innerHTML='';poC=null;
  pmS=S;if(pmOn){const a=pmVis(S)[0];vs0=Math.max(0,Math.min(a,S-PWIN));vs1=Math.min(S,vs0+PWIN)}else{cullE=false;const g=cullOff?null:edGeo(S);if(g){cullE=true;vs0=Math.max(0,g.a-1);vs1=Math.min(S,g.b+2);ec0=Math.max(0,g.c0-1);ec1=Math.min(PER-1,g.c1+1)}else{vs0=0;vs1=1e9}}
@@ -638,7 +648,8 @@ function render(){
   for(let k=0;k<=PER;k++){const last=k===PER;el('line',{x1:LM+k*MW-(last?1:0),x2:LM+k*MW-(last?1:0),y1:y0,y2:y0+4*SP,class:'stf','stroke-width':last?2.5:1})}
   {const nm=ghostOn?S*PER:n;for(let k=0;k<PER;k++){const j=s*PER+k;if(j<nm){const t=el('text',{x:LM+k*MW+3,y:y0-6,'font-size':10,style:'fill:var(--muted)'});t.textContent=j+1}}}
   if(layers[L].clef==='F')bassClef(y0);else{const c=el('text',{x:12,y:y0+SP*3.1,'font-size':46,class:'ink'});c.textContent='\u{1D11E}'}
-  if(s===0){[String(TS[0]),String(TS[1])].forEach((t,i)=>{const x=el('text',{x:44,y:y0+SP*(i?3.9:1.9),'font-size':17,'font-weight':700,class:'ink','text-anchor':'middle'});x.textContent=t})}
+  if(KS)keySig(y0);
+  if(s===0){[String(TS[0]),String(TS[1])].forEach((t,i)=>{const x=el('text',{x:44+ksW(),y:y0+SP*(i?3.9:1.9),'font-size':17,'font-weight':700,class:'ink','text-anchor':'middle'});x.textContent=t})}
  }
  const vsp=[];o.forEach((p,i)=>{if(+p.e.vs>0){let j=i;while(j<o.length&&!o[j].e.ve)j++;vsp.push({n:+p.e.vs,ms:p.m,me:j<o.length?o[j].m:p.m,cl:j<o.length})}});
  vsp.forEach(v=>{const s0=Math.floor(v.ms/PER),s1=Math.floor(v.me/PER);for(let sy=s0;sy<=s1;sy++){if(!inW(sy))continue;
@@ -664,7 +675,7 @@ function render(){
    for(let q=10;q<=ns;q+=2)el('line',{x1:nx-9,x2:nx+9,y1:y0+4*SP-q*SP/2,y2:y0+4*SP-q*SP/2,class:'stroke','stroke-width':1.2},g);
    if(namesOn){const nt=el('text',{x:nx,y:Math.max(y0+4*SP+30,ny+18),'font-size':11,'text-anchor':'middle',style:'fill:var(--muted)'},g);nt.textContent=NAMES[((n.d%7)+7)%7]+(n.a>0?'\u266F':n.a<0?'\u266D':'')}
    el('ellipse',{cx:nx,cy:ny,rx:5.6,ry:4.1,transform:`rotate(-20 ${nx} ${ny})`,class:fill?'ink':'stroke','stroke-width':1.6,...(fill?{}:{fill:'none'})},g);
-   if(n.a){const at=el('text',{x:nx-17,y:ny+5,'font-size':15,class:'ink'},g);at.textContent=n.a>0?'\u266F':'\u266D'}
+   {const sg=accSign(n);if(sg){const at=el('text',{x:nx-17,y:ny+5,'font-size':15,class:'ink'},g);at.textContent=sg}}
   });
   const bp=BP[i];
   if(e.u<4&&bp){const sx=bp.up?x+5.1:x-5.1;
@@ -674,6 +685,7 @@ function render(){
    el('line',{x1:sx,x2:sx,y1:cy,y2:ey,class:'stroke','stroke-width':1.4},g);
    {const nb=bcN(e.u);for(let q=0;q<nb;q++){const f=q*6;el('path',{d:up?`M${sx} ${ey+f}q9 6 6 16`:`M${sx} ${ey-f}q9 -6 6 -16`,class:'stroke','stroke-width':2},g)}}}
   if(isDot(e.u))el('circle',{cx:x+10,cy:((st%2)+2)%2===0?cy-SP/2:cy,r:1.8,class:'ink'},g);
+  if(e.lyric){const ly=el('text',{x,y:y0+4*SP+23,'font-size':11,'text-anchor':'middle',class:'ink','font-weight':500},g);ly.textContent=e.lyric}
  });
  {const ea=o.map(p=>p.e); // bağlar (aynı perdeli sonraki notaya)
   o.forEach((p,i)=>{
@@ -959,7 +971,7 @@ svg.addEventListener('click',ev2=>{
  if(chordMode){
   if(vy<y0-18||vy>y0+4*SP+22)return;
   const st=Math.round((y0+4*SP-vy)/(SP/2)),d=Math.max(-16,Math.min(18,st+base()));
-  addChordTone(d,acc);
+  addChordTone(d,accFor(d));
   return;
  }
  // 2) Mevcut notanın yakınına dokunuldu: seç
@@ -973,7 +985,7 @@ svg.addEventListener('click',ev2=>{
  // 3) Boş alan: nota ekle (yalnızca Porte modunda)
  if(inp!=='staff')return;
  let st=Math.round((y0+4*SP-vy)/(SP/2));st=Math.max(-6,Math.min(14,st));
- addEv(rest?{r:1,u:dur,d:0,a:0}:{d:st+base(),a:acc,u:dur});
+ addEv(rest?{r:1,u:dur,d:0,a:0}:{d:st+base(),a:accFor(st+base()),u:dur});
 });
 function toggleChordMode(){
  const ids=selIdx(),ok=ids.length===1&&!ev[ids[0]]?.r;
@@ -988,21 +1000,24 @@ function addEv(e){
  $('st').textContent=e.r?'Es eklendi.':label(e)+' eklendi.';
  if(!e.r)beep(midi(e),.4);
 }
+function ensureLayers(src){const a=Array.isArray(src)?src.slice(0,5):[];while(a.length<5){const i=a.length;a.push({ev:[],clef:i===1?'F':'G'})}return a.map((l,i)=>({...l,ev:Array.isArray(l?.ev)?l.ev:[],clef:l?.clef==='F'?'F':'G'}))}
 function commit(){layers[L].ev=ev}
-function stateStr(){commit();return JSON.stringify({l:layers,L,ts:TS})}
-function restore(s){const o=JSON.parse(s),vs=layers.map(l=>l.vol),vo=layers.map(l=>l.voice);layers=o.l;layers.forEach((l,i)=>{if(vs[i]!=null)l.vol=vs[i];if(vo[i])l.voice=vo[i];else delete l.voice});L=o.L;if(tsOk(o.ts)){TS=o.ts.map(Number);tsUI()}ev=layers[L].ev;sel.clear();cur=null}
-function snap(){hist.push(stateStr());if(hist.length>50)hist.shift();redo=[]}
+function stateStr(){commit();return JSON.stringify({l:layers,L,ts:TS,ks:KS})}
+function restore(s){const o=JSON.parse(s),vs=layers.map(l=>l.vol),vo=layers.map(l=>l.voice);layers=ensureLayers(o.l);layers.forEach((l,i)=>{if(vs[i]!=null)l.vol=vs[i];if(vo[i])l.voice=vo[i];else delete l.voice});L=o.L;if(tsOk(o.ts)){TS=o.ts.map(Number);tsUI()}setKS(o.ks);ksUI();ev=layers[L].ev;sel.clear();cur=null}
+function snap(){hist.push(stateStr());while(hist.length>50||(hist.length>1&&hist.reduce((s,x)=>s+x.length,0)>16e6))hist.shift();redo=[]} // çok büyük parçalarda bellek şişmesin
 const base=()=>layers[L].clef==='F'?-10:2;
 function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const v=layers[0]?.voice;$('voiceProfile').value=v==='piano'||v==='guitar'?v:'flute'}}
 function layerUI(){
  syncVoiceUI();
- $('lyr').textContent='Katman: '+(L+1)+'/2';
+ $('lyr').textContent='Katman: '+(L+1)+'/5';
  $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas'+(L===1?(layers[0]?.voice==='guitar'?' · Bas gitar':' · Bas piyano'):'')+')':'Sol');
  {const v=layers[L].vol??100;$('vol').value=v;$('vv').textContent='%'+v;$('vt').textContent='Ses seviyesi (Katman '+(L+1)+')';[50,75,100].forEach(n=>$('vol'+n).setAttribute('aria-pressed',String(v===n)))}
  oct=layers[L].clef==='F'?3:4;ui();
 }
-function nextLayer(){if(playing)return;commit();sel.clear();cur=null;L=1-L;ev=layers[L].ev;layerUI();render();$('st').textContent='Katman '+(L+1)+' düzenleniyor.'}
+function nextLayer(){if(playing)return;commit();sel.clear();cur=null;L=(L+1)%layers.length;ev=layers[L].ev;layerUI();render();$('st').textContent='Katman '+(L+1)+' düzenleniyor.'}
 function toggleClef(){if(playing)return;snap();layers[L].clef=layers[L].clef==='F'?'G':'F';layerUI();render();$('st').textContent=layers[L].clef==='F'?'Fa (bas) anahtarı seçildi.':'Sol anahtarı seçildi.'}
+function keySig(y0){const ds=KS_POS[layers[L].clef==='F'?1:0][KS>0?0:1],bs=base();
+ for(let i=0;i<Math.abs(KS);i++){const t=el('text',{x:40+9*i,y:y0+4*SP-(ds[i]-bs)*SP/2+5,'font-size':15,class:'ink'});t.textContent=KS>0?'\u266F':'\u266D'}}
 function bassClef(y0){
  el('circle',{cx:19,cy:y0+SP,r:3.6,class:'ink'});
  el('path',{d:`M16 ${y0+SP-1}C28 ${y0+SP-2} 31 ${y0+SP*2.4} 14 ${y0+SP*4.2}`,style:'stroke:var(--ink);fill:none;stroke-width:2.6;stroke-linecap:round'});
@@ -1011,7 +1026,7 @@ function bassClef(y0){
 function toggleNames(){namesOn=!namesOn;const b=$('nmb');b.setAttribute('aria-pressed',namesOn);b.textContent='Notaları isimlendir: '+(namesOn?'Açık':'Kapalı');render()}
 function toggleGhost(){ghostOn=!ghostOn;const b=$('gst');b.setAttribute('aria-pressed',ghostOn);b.textContent='Saydam katman: '+(ghostOn?'Açık':'Kapalı');render()}
 function drawGhost(){
- const gl=layers[1-L],old=ev;ev=gl.ev;const{o}=layout();ev=old;
+ const gl=layers[(L+1)%layers.length],old=ev;ev=gl.ev;const{o}=layout();ev=old;
  const bs=gl.clef==='F'?-10:2,G=el('g',{class:'gh',style:'opacity:.38;pointer-events:none'});
  o.forEach((p,i)=>{
   if(!inM(p.m))return;const g=ghostG[i]=el('g',{class:i===hotG?'ghot':''},G),e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
@@ -1022,7 +1037,7 @@ function drawGhost(){
    for(let q=-2;q>=st;q-=2)el('line',{x1:nx-9,x2:nx+9,y1:y0+4*SP-q*SP/2,y2:y0+4*SP-q*SP/2,class:'stroke','stroke-width':1.2},g);
    for(let q=10;q<=st;q+=2)el('line',{x1:nx-9,x2:nx+9,y1:y0+4*SP-q*SP/2,y2:y0+4*SP-q*SP/2,class:'stroke','stroke-width':1.2},g);
    el('ellipse',{cx:nx,cy,rx:5.6,ry:4.1,transform:`rotate(-20 ${nx} ${cy})`,class:fill?'ink':'stroke','stroke-width':1.6,...(fill?{}:{fill:'none'})},g);
-   if(n.a){const t=el('text',{x:nx-17,y:cy+5,'font-size':15,class:'ink'},g);t.textContent=n.a>0?'\u266F':'\u266D'}
+   {const sg=accSign(n);if(sg){const t=el('text',{x:nx-17,y:cy+5,'font-size':15,class:'ink'},g);t.textContent=sg}}
   });
   if(e.u<4){const st=e.d-bs,cy=y0+4*SP-st*SP/2,up=st<4,sx=up?x+5.1:x-5.1;el('line',{x1:sx,x2:sx,y1:cy,y2:up?cy-30:cy+30,class:'stroke','stroke-width':1.4},g)}
  });
@@ -1032,7 +1047,7 @@ function midiBytes(){
  const T=480,u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],u16=n=>[n>>8&255,n&255];
  const vl=n=>{const b=[n&127];n>>=7;while(n>0){b.unshift((n&127)|128);n>>=7}return b};
  const tp=Math.round(60000000/+$('bpm').value);
- const tb=n=>{const v=Math.round(60000000/n);return[255,81,3,v>>16&255,v>>8&255,v&255]},c0=[...vl(0),255,88,4,TS[0],Math.round(Math.log2(TS[1])),24,8,...vl(0),...tb(+$('bpm').value)];let cl=0;
+ const tb=n=>{const v=Math.round(60000000/n);return[255,81,3,v>>16&255,v>>8&255,v&255]},c0=[...vl(0),255,88,4,TS[0],Math.round(Math.log2(TS[1])),24,8,...vl(0),255,89,2,KS&255,0,...vl(0),...tb(+$('bpm').value)];let cl=0;
  tempoPts().forEach(q=>{const t=Math.round(q.b*T);c0.push(...vl(t-cl),...tb(q.bpm));cl=t});c0.push(...vl(0),255,47,0);const tracks=[c0];
  layers.forEach((ly,k)=>{
   const evs=[];
@@ -1651,10 +1666,18 @@ function updateEditUI(){
  if(!sel.size){ed.hidden=true;chordMode=false;$('chordModeBtn').setAttribute('aria-pressed','false');$('chordModeBtn').textContent='Aynı ana nota ekle';return}
  ed.hidden=false;
  const one=sel.size===1?ev[selIdx()[0]]:null,count=one&&!one.r?midis(one).length:0;
+ const lyricInput=$('lyricInput');if(lyricInput){lyricInput.value=one&&!one.r?(one.lyric||''):'';lyricInput.disabled=!one||!!one.r}
  $('edStatus').textContent=sel.size===1?(count>1?'1 olay · '+count+' nota':'1 nota'):sel.size+' olay';
  const canChord=sel.size===1&&!ev[selIdx()[0]]?.r;
  $('chordModeBtn').disabled=!canChord;
  if(!canChord&&chordMode){chordMode=false;$('chordModeBtn').setAttribute('aria-pressed','false');$('chordModeBtn').textContent='Aynı ana nota ekle'}
+}
+function applyLyric(){
+ const ids=selIdx();if(ids.length!==1||!ev[ids[0]]||ev[ids[0]].r){$('st').textContent='Şarkı sözü eklemek için tek bir nota seç.';return}
+ const value=$('lyricInput').value.trim(),e=ev[ids[0]];
+ if((e.lyric||'')===value)return;
+ snap();if(value)e.lyric=value;else delete e.lyric;
+ render();$('st').textContent=value?'Şarkı sözü notaya eklendi.':'Notanın şarkı sözü kaldırıldı.';
 }
 function toggleMultiSelect(){
  multiSelect=!multiSelect;
@@ -1670,7 +1693,7 @@ function toggleMultiSelect(){
 }
 function selIdx(){return[...sel].sort((a,b)=>a-b)}
 function mut(fn){const ids=selIdx();if(!ids.length){$('st').textContent='Önce nota seç.';return false}snap();ids.forEach(i=>fn(ev[i]));render();return true}
-function shift(d){if(mut(e=>{if(!e.r){e.d=Math.max(-16,Math.min(18,e.d+d));if(e.chord)e.chord=e.chord.map(n=>({...n,d:Math.max(-16,Math.min(18,n.d+d))}))}})){const e=ev[selIdx()[0]];if(!e.r)midis(e).forEach(m=>beep(m,.4));$('st').textContent=label(e)+(sel.size>1?' (ilk nota)':'')}}
+function shift(d){if(mut(e=>{if(!e.r){const mv=(n,t)=>{const nd=Math.max(-16,Math.min(18,n.d+d));t.a=(n.a||0)===keyAcc(n.d)?keyAcc(nd):(n.a||0);t.d=nd};mv(e,e);if(e.chord)e.chord=e.chord.map(n=>{const o={...n};mv(n,o);return o})}})){const e=ev[selIdx()[0]];if(!e.r)midis(e).forEach(m=>beep(m,.4));$('st').textContent=label(e)+(sel.size>1?' (ilk nota)':'')}}
 const DL=[.25,.5,1,2,4];
 function longer(d){mut(e=>{e.u=DL[Math.max(0,Math.min(4,DL.indexOf(e.u)+d))]})}
 function delSel(){if(!sel.size)return;snap();ev=ev.filter((_,i)=>!sel.has(i));sel.clear();cur=null;render();info()}
@@ -1738,7 +1761,7 @@ async function saveSc(){
  doSave(name,id)
 }
 async function doSave(name,id){
- commit();const rec={name,ts:TS.slice(),bpm:+$('bpm').value,l:JSON.parse(JSON.stringify(layers)),t:Date.now(),prompter:{bpm:prompterState.bpm,countdownSeconds:prompterState.countdownSeconds,lookAhead:prompterState.lookAhead,restMode:prompterState.restMode,audioEnabled:prompterState.audioEnabled,audioScope:prompterState.audioScope,metronomeEnabled:prompterState.metronomeEnabled,metronomeBpm:prompterState.metronomeBpm,previewEnabled:prompterState.previewEnabled,size:prompterState.size,display:prompterState.display,wake:prompterState.wake,loopEnabled:prompterState.loopEnabled,loopStart:prompterState.loopStart,loopEnd:prompterState.loopEnd,audioLatency:prompterState.audioLatency}};
+ commit();const rec={name,title:($('pieceTitle').value||'').trim(),composer:($('composer').value||'').trim(),ts:TS.slice(),ks:KS,bpm:+$('bpm').value,l:JSON.parse(JSON.stringify(layers)),t:Date.now(),prompter:{bpm:prompterState.bpm,countdownSeconds:prompterState.countdownSeconds,lookAhead:prompterState.lookAhead,restMode:prompterState.restMode,audioEnabled:prompterState.audioEnabled,audioScope:prompterState.audioScope,metronomeEnabled:prompterState.metronomeEnabled,metronomeBpm:prompterState.metronomeBpm,previewEnabled:prompterState.previewEnabled,size:prompterState.size,display:prompterState.display,wake:prompterState.wake,loopEnabled:prompterState.loopEnabled,loopStart:prompterState.loopStart,loopEnd:prompterState.loopEnd,audioLatency:prompterState.audioLatency}};
  try{
   if(store)await store.doc(id).set(rec);
   else localStorage.setItem('porte.scores',JSON.stringify([{id,...rec},...saved.filter(x=>x.id!==id&&!x.preset)]));
@@ -1746,7 +1769,7 @@ async function doSave(name,id){
  }catch(e){$('st').textContent='Kaydedilemedi: bu tarayıcıda kayıt kullanılamıyor.'}
  loadList();
 }
-function openSc(id){const r=saved.find(x=>x.id===id);if(!r)return;snap();prompterState.pausedBeat=0;prompterState.startBeat=0;prompterState.loopEnabled=false;prompterState.loopStart=0;prompterState.loopEnd=0;if(r.prompter)Object.assign(prompterState,r.prompter);prompterState.pausedBeat=0;prompterState.startBeat=0;TS=tsOk(r.ts)?r.ts.map(Number):[4,4];tsUI();layers=JSON.parse(JSON.stringify(r.l||[{ev:r.ev||[],clef:'G'},{ev:[],clef:'F'}]));if(r.preset)layers.forEach(l=>l.voice='piano');L=0;ev=layers[0].ev;layerUI();hmSync();$('bpm').value=r.bpm||100;$('bv').textContent=$('bpm').value;$('nm').value=r.name;sel.clear();cur=null;render();$('st').textContent='“'+r.name+'” açıldı.'}
+function openSc(id){const r=saved.find(x=>x.id===id);if(!r)return;snap();prompterState.pausedBeat=0;prompterState.startBeat=0;prompterState.loopEnabled=false;prompterState.loopStart=0;prompterState.loopEnd=0;if(r.prompter)Object.assign(prompterState,r.prompter);prompterState.pausedBeat=0;prompterState.startBeat=0;TS=tsOk(r.ts)?r.ts.map(Number):[4,4];tsUI();setKS(r.ks);ksUI();layers=ensureLayers(JSON.parse(JSON.stringify(r.l||[{ev:r.ev||[],clef:'G'},{ev:[],clef:'F'}])));if(r.preset)layers.forEach(l=>l.voice='piano');L=0;ev=layers[0].ev;layerUI();hmSync();$('bpm').value=r.bpm||100;$('bv').textContent=$('bpm').value;$('nm').value=r.name;$('pieceTitle').value=r.title||'';$('composer').value=r.composer||'';sel.clear();cur=null;render();$('st').textContent='“'+r.name+'” açıldı.'}
 async function delSc(id){try{if(store)await store.doc(id).delete();else localStorage.setItem('porte.scores',JSON.stringify(saved.filter(x=>x.id!==id&&!x.preset)))}catch(e){}loadList()}
 function showList(){
  const box=$('lst');box.innerHTML='';
@@ -1807,7 +1830,7 @@ function stopPlay(){timers.forEach(clearTimeout);timers=[];const o=outNode,m=mNo
 const curPos=()=>playing?(pTM?pTM.beat(pTM.sec(pB)+ctx.currentTime-pS):pB+(ctx.currentTime-pS)/pSpb):pPos;
 function totB(){return Math.max(0,...layers.map(l=>{const t=timeline(l.ev),x=t[t.length-1];return x?x.t+x.e.u:0}))}
 function endPlay(){stopPlay();pPos=0;if(pmOn){hotAt(0);ctl(true)}}
-function hotAt(p){hot=-1;hotG=-1;layers.forEach((l,k)=>{const x=timeline(l.ev).find(x=>p>=x.t-1e-9&&p<x.t+x.e.u-1e-9);if(x){if(k===L)hot=x.i;else hotG=x.i}});render();follow()}
+function hotAt(p){hot=-1;hotG=-1;layers.forEach((l,k)=>{const x=timeline(l.ev).find(x=>p>=x.t-1e-9&&p<x.t+x.e.u-1e-9);if(x){if(k===L)hot=x.i;else if(k===(L+1)%layers.length)hotG=x.i}});render();follow()}
 function follow(){
  if(!pmOn||hot<0||!pos[hot])return;
  const w=$('pw'),k=psvOff().k,p=pos[hot],nx=psvOff().l+p.x*k,ty=psvOff().t+(TOP+Math.floor(p.m/PER)*SYSH-40)*k,by=ty+(SP*4+90)*k,o={behavior:'smooth'};
@@ -1851,7 +1874,7 @@ function seg(id,items,get,set){
 }
 function ui(){
  seg('gd',DURS.map(([t,v])=>[t,v]),()=>dur,v=>{dur=v;if(sel.size)mut(e=>{e.u=v})});
- seg('ga',[['♮',0],['♯',1],['♭',-1]],()=>acc,v=>{acc=v;if(sel.size&&!chordMode)mut(e=>{if(!e.r)e.a=v})});
+ seg('ga',KS?[['Armür','k'],['♮',0],['♯',1],['♭',-1]]:[['♮',0],['♯',1],['♭',-1]],()=>acc,v=>{acc=v;if(sel.size&&!chordMode)mut(e=>{if(!e.r)e.a=v==='k'?keyAcc(e.d):v})});
  seg('gm',[['Nota',false],['Es',true]],()=>rest,v=>rest=v);
  seg('gi',[['Porte','staff'],['Solfej','sol']],()=>inp,v=>{inp=v;if(!chordMode)sel.clear();ui();render();info()});
  seg('go',[['2. oktav',2],['3. oktav',3],['4. oktav',4],['5. oktav',5]],()=>oct,v=>oct=v);
@@ -1859,7 +1882,7 @@ function ui(){
  $('keys').hidden=!sol;$('go').hidden=!sol;$('gm').hidden=sol;
  svg.style.cursor=inp==='staff'?'crosshair':'pointer';
  const k=$('keys');k.innerHTML='';
- NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(playing)return;if(chordMode)addChordTone((oct-4)*7+i,acc);else addEv({d:(oct-4)*7+i,a:acc,u:dur})};k.appendChild(b)});
+ NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(playing)return;const dd=(oct-4)*7+i;if(chordMode)addChordTone(dd,accFor(dd));else addEv({d:dd,a:accFor(dd),u:dur})};k.appendChild(b)});
  const rb=document.createElement('button');rb.textContent='Es';rb.onclick=()=>{if(!playing)addEv({r:1,u:dur,d:0,a:0})};k.appendChild(rb);
 }
 $('metroOn').onchange=e=>{$('metroBpm').disabled=!e.target.checked};
@@ -1918,7 +1941,7 @@ function parseSMF(buf){
  if(buf.byteLength<14||str(4)!=='MThd')throw new Error('MThd');
  p=8;const ntrk=d.getUint16(10),div=d.getUint16(12);p=14;
  if(div&0x8000)throw new Error('SMPTE');
- const notes=[],tmps=[],progs={},chN={};let tsm=null,tempo=0,tempoAt=Infinity;
+ const notes=[],tmps=[],progs={},chN={};let tsm=null,ksm=null,tempo=0,tempoAt=Infinity;
  for(let t=0;t<ntrk&&p+8<=buf.byteLength;t++){
   const id=str(4),len=d.getUint32(p);p+=4;const end=Math.min(buf.byteLength,p+len);
   if(id!=='MTrk'){p=end;continue}
@@ -1927,7 +1950,7 @@ function parseSMF(buf){
   while(p<end){
    tick+=vlq();let st=u8[p];
    if(st>=0x80){p++;if(st<0xF0)run=st}else st=run;
-   if(st===0xFF){const ty=u8[p++],l=vlq();if(ty===0x51&&l===3){const tv=(u8[p]<<16)|(u8[p+1]<<8)|u8[p+2];tmps.push({tick,tv});if(tick<tempoAt){tempoAt=tick;tempo=tv}}if(ty===0x58&&l>=2&&!tsm)tsm=[u8[p],1<<u8[p+1]];p+=l}
+   if(st===0xFF){const ty=u8[p++],l=vlq();if(ty===0x51&&l===3){const tv=(u8[p]<<16)|(u8[p+1]<<8)|u8[p+2];tmps.push({tick,tv});if(tick<tempoAt){tempoAt=tick;tempo=tv}}if(ty===0x58&&l>=2&&!tsm)tsm=[u8[p],1<<u8[p+1]];if(ty===0x59&&l>=2&&ksm===null){const sf=u8[p];ksm=sf>127?sf-256:sf}p+=l}
    else if(st===0xF0||st===0xF7){p+=vlq()}
    else{
     const k=st>>4,ch=st&15,a=u8[p++],b=(k===0xC||k===0xD)?0:u8[p++];
@@ -1944,12 +1967,12 @@ function parseSMF(buf){
  // En çok nota çalan kanalın GM programından ses profili çıkar (tanınmazsa null: mevcut seçim korunur)
  let vch=-1;for(const c in chN)if(vch<0||chN[c]>chN[vch])vch=+c;
  const pr=vch>=0?progs[vch]:null,voice=pr==null?null:pr<=7?'piano':(pr>=24&&pr<=31)?'guitar':(pr>=72&&pr<=79)?'flute':null;
- return{voice,ppq:div||480,ts:tsm,bpm:tempo?60000000/tempo:100,tempos:tmps.filter(x=>x.tv>0).map(x=>({tick:x.tick,bpm:60000000/x.tv})),notes:notes.map(n=>({pitch:n.pitch,ch:n.ch,t:n.t,d:Math.max(0,n.tick-n.t)}))}}
-const PC2DIA=[0,0,1,1,2,3,3,4,4,5,5,6],PC2ACC=[0,1,0,1,0,0,1,0,1,0,1,0];
+ return{voice,ppq:div||480,ts:tsm,ks:ksm,bpm:tempo?60000000/tempo:100,tempos:tmps.filter(x=>x.tv>0).map(x=>({tick:x.tick,bpm:60000000/x.tv})),notes:notes.map(n=>({pitch:n.pitch,ch:n.ch,t:n.t,d:Math.max(0,n.tick-n.t)}))}}
+const PC2DIA=[0,0,1,1,2,3,3,4,4,5,5,6],PC2ACC=[0,1,0,1,0,0,1,0,1,0,1,0],PC2DIAF=[0,1,1,2,2,3,4,4,5,5,6,6],PC2ACCF=[0,-1,0,-1,0,0,-1,0,-1,0,-1,0];let SPELL=null; // bemol armürde bemollü yazım
 function pitchToDA(pitch){
- const pc=((pitch%12)+12)%12,oc=Math.floor(pitch/12)-1;let d=(oc-4)*7+PC2DIA[pc];
+ const fl=(SPELL!=null?SPELL:KS)<0,pc=((pitch%12)+12)%12,oc=Math.floor(pitch/12)-1;let d=(oc-4)*7+(fl?PC2DIAF:PC2DIA)[pc];
  while(d>18)d-=7;while(d<-16)d+=7; // porte aralığı dışına taşanları oktavla içeri al
- return{d,a:PC2ACC[pc]}}
+ return{d,a:(fl?PC2ACCF:PC2ACC)[pc]}}
 // [s,e) aralığını (16'lık birim) ölçü çizgilerinde bölüp izinli sürelere ayırır
 function fillUnits(s,e,sizes,mk,out,bl=16){
  while(s<e){const bar=(Math.floor(s/bl+1e-9)+1)*bl,seg=Math.min(e,bar)-s;
@@ -1969,7 +1992,8 @@ async function importMidiFile(file){
  let m;
  try{m=parseSMF(await file.arrayBuffer())}
  catch(e){alert(e.message==='SMPTE'?'Bu MIDI dosyası SMPTE zamanlamalı, desteklenmiyor.':'Dosya MIDI olarak okunamadı.');return}
- const g=m.ppq/4,raw=[];
+ const mk=Number.isInteger(m.ks)&&m.ks>=-7&&m.ks<=7?m.ks:0;SPELL=mk;Promise.resolve().then(()=>{SPELL=null}); // yazım bu dosyanın armürüne göre
+  const g=m.ppq/4,raw=[];
  for(const n of m.notes){const s=Math.round(n.t/g),e=Math.max(s+1,Math.round((n.t+n.d)/g));raw.push({pitch:n.pitch,ch:n.ch,s,e})}
  if(!raw.length){alert('MIDI içinde nota bulunamadı.');return}
  raw.sort((a,b)=>a.s-b.s||b.pitch-a.pitch); // aynı anda en tepedeki nota ana nota olur
@@ -1979,8 +2003,8 @@ async function importMidiFile(file){
   if(f){if(f.pitch!==n.pitch&&!f.chord.includes(n.pitch))f.chord.push(n.pitch)}
   else{const o={pitch:n.pitch,ch:n.ch,s:n.s,e:n.e,chord:[]};grp.set(k,o);all.push(o)}}
  // Tam 2 melodik kanal varsa kanal -> katman (düşük kanal 1. katman); aksi halde perdeye göre iki sese böl
- const chs=[...new Set(all.map(n=>n.ch))].sort((a,b)=>a-b),byCh=chs.length===2;
- const voices=[[],[]];let skipped=0;
+ const chs=[...new Set(all.map(n=>n.ch))].sort((a,b)=>a-b),byCh=chs.length>=2,channelOrder=byCh?(chs.length<=5?chs:chs.slice().sort((a,b)=>all.filter(n=>n.ch===b).length-all.filter(n=>n.ch===a).length).slice(0,5).sort((a,b)=>a-b)) : [];
+ const voices=Array.from({length:5},()=>[]);let skipped=0;
  const place=(n,vs)=>{
   for(let i=0;i<vs.length;i++){
    const l=vs[i][vs[i].length-1];
@@ -1989,7 +2013,7 @@ async function importMidiFile(file){
    if(l.e-n.s<=1&&l.e-l.s>1){l.e=n.s;vs[i].push(n);return true} // legato taşmasını kırp
   }
   return false};
- for(const n of all){if(!(byCh?place(n,[voices[chs.indexOf(n.ch)]]):place(n,voices)))skipped++}
+ for(const n of all){if(byCh){const ix=channelOrder.indexOf(n.ch);if(ix<0||!place(n,[voices[ix]]))skipped++}else if(!place(n,voices))skipped++}
  const MAXEV=2000;let cut=0;
  const mts=tsOk(m.ts)?m.ts.map(Number):[4,4],bar16=mts[0]*16/mts[1];
  const evs=voices.map(vc=>{const a=voiceToEvents(vc,bar16);if(a.length>MAXEV){cut+=a.length-MAXEV;a.length=MAXEV}return a});
@@ -1999,32 +2023,37 @@ async function importMidiFile(file){
   const starts=evs.map(a=>{let c=0;return a.map(e=>{const s0=c;c+=Math.round(e.u*4);return s0})});
   let prev=lst.length?lst[0].bpm:0;
   lst.slice(1).forEach(t=>{if(t.bpm===prev)return;prev=t.bpm;if(t.bpm<20||t.bpm>300)return;if(ntp>=60){ntpCut++;return}
-   for(let k=0;k<2;k++){const i=starts[k].findIndex(x=>x>=t.s);if(i>=0){evs[k][i].tp=t.bpm;ntp++;return}}})}
+   for(let k=0;k<5;k++){const i=starts[k].findIndex(x=>x>=t.s);if(i>=0){evs[k][i].tp=t.bpm;ntp++;return}}})}
  snap();
- TS=mts;tsUI();
+ TS=mts;tsUI();setKS(mk);ksUI();
  const clefOf=a=>{const ds=a.filter(e=>!e.r).map(e=>e.d).sort((x,y)=>x-y);return ds.length&&ds[ds.length>>1]<=-4?'F':'G'}; // ortanca nota Fa3 ve altındaysa Fa (bas) anahtarı
- layers[0].ev=evs[0];layers[0].clef='G';layers[1].ev=evs[1];layers[1].clef=evs[1].length?clefOf(evs[1]):'F';
+ layers=evs.map((a,i)=>({ev:a,clef:i===0?'G':a.length?clefOf(a):i===1?'F':'G'}));
  if(m.voice)layers[0].voice=m.voice;
  L=0;ev=layers[0].ev;sel.clear();cur=null;
  const bpm=Math.max(20,Math.min(300,Math.round(m.bpm)));
  $('bpm').value=bpm;$('bv').textContent=bpm;
  $('nm').value=file.name.replace(/\.[^.]+$/,'').slice(0,40);
  layerUI();try{hmSync()}catch(e){}render();
- $('st').textContent=`MIDI yüklendi — Katman 1: ${evs[0].length}, Katman 2: ${evs[1].length} olay, atlanan nota: ${skipped}`+(byCh?', kanal → katman eşlemesi':'')+(cut?`, kırpılan olay: ${cut}`:'')+(ntp?`, tempo değişimi: ${ntp}`:'')+(ntpCut?` (${ntpCut} değişim atlandı)`:'')+(Math.round(m.bpm)!==bpm?` (tempo ${Math.round(m.bpm)} → ${bpm})`:'')+(m.voice?', ses: '+({flute:'Flüt',piano:'Piyano',guitar:'Gitar'})[m.voice]:'')+'.'}
+ $('st').textContent=`MIDI yüklendi — ${evs.map((a,i)=>'Katman '+(i+1)+': '+a.length).join(', ')} olay, atlanan nota: ${skipped}`+(byCh?', kanal → katman eşlemesi':'')+(cut?`, kırpılan olay: ${cut}`:'')+(ntp?`, tempo değişimi: ${ntp}`:'')+(ntpCut?` (${ntpCut} değişim atlandı)`:'')+(Math.round(m.bpm)!==bpm?` (tempo ${Math.round(m.bpm)} → ${bpm})`:'')+(m.voice?', ses: '+({flute:'Flüt',piano:'Piyano',guitar:'Gitar'})[m.voice]:'')+'.'}
 $('midiIn').addEventListener('change',e=>{importMidiFile(e.target.files[0]);e.target.value=''});
 
 /* ===== MİKROFON: perde algılama (YIN), anlık geri bildirim, "beni takip et" ===== */
 const MIC={on:false,stream:null,an:null,buf:null,timer:0,hist:[],midi:null,rms:0};
 const FB={cls:'',bad:0,idx:-2,t0:0},FOL={run:false,i:-1,cand:0,dip:false,peak:0,restUntil:0};
 const mName=m=>{const n=Math.round(m);return['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'][((n%12)+12)%12]+(Math.floor(n/12)-1)};
-function yinHz(b,sr){
+let YX=null,YD=null; // tamponlar her tick yeniden ayrılmaz
+function yinHz(b,sr){ // tembel YIN: perde bulununca durur (sonuç eskisiyle birebir aynı)
  const lo=Math.floor(sr/2400),hi=Math.floor(sr/55),W=b.length-hi;if(W<256)return -1;
  let mean=0;for(let i=0;i<b.length;i++)mean+=b[i];mean/=b.length;
- const x=new Float32Array(b.length);for(let i=0;i<b.length;i++)x[i]=b[i]-mean;
- const d=new Float32Array(hi+1);d[0]=1;let run=0;
- for(let t=1;t<=hi;t++){let q=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];q+=v*v}run+=q;d[t]=run>0?q*t/run:1}
- let t0=-1;for(let t=Math.max(2,lo);t<hi;t++){if(d[t]<.15){while(t+1<hi&&d[t+1]<d[t])t++;t0=t;break}}
+ if(!YX||YX.length!==b.length)YX=new Float32Array(b.length);
+ const x=YX;for(let i=0;i<b.length;i++)x[i]=b[i]-mean;
+ if(!YD||YD.length<hi+1)YD=new Float32Array(hi+1);
+ const d=YD;d[0]=1;let run=0,k=0;
+ const upto=n=>{while(k<n){k++;let q=0;for(let i=0;i<W;i++){const v=x[i]-x[i+k];q+=v*v}run+=q;d[k]=run>0?q*k/run:1}};
+ let t0=-1;
+ for(let t=Math.max(2,lo);t<hi;t++){upto(t);if(d[t]<.15){while(t+1<hi){upto(t+1);if(!(d[t+1]<d[t]))break;t++}t0=t;break}}
  if(t0<0)return -1;
+ upto(t0+1);
  const a=d[t0-1],c=d[t0+1],den=2*(2*d[t0]-a-c);
  return sr/(t0+(den?(a-c)/den:0))}
 async function micStart(){
@@ -2049,7 +2078,7 @@ function micRead(){
  if(hz<=0){MIC.midi=null;return}
  MIC.hist.push(69+12*Math.log2(hz/440));if(MIC.hist.length>5)MIC.hist.shift();
  const o=[...MIC.hist].sort((a,b)=>a-b);MIC.midi=o[o.length>>1]}
-function setFb(c,t){const p=$('prompter');['fb-ok','fb-near','fb-bad'].forEach(k=>p.classList.toggle(k,k===c));$('prCents').textContent=t||''}
+function setFb(c,t){const p=$('prompter');['fb-ok','fb-near','fb-bad'].forEach(k=>p.classList.toggle(k,k===c));const e=$('prCents'),v=t||'';if(e.textContent!==v)e.textContent=v}
 function fbApply(cur){
  if(performance.now()-FB.t0<120)return;
  if(!cur||cur.isRest||MIC.midi==null){FB.cls='';setFb('');return}
@@ -2177,7 +2206,7 @@ function xmlPart(l,id,bpm){
  let x='<part id="P'+id+'">';
  meas.forEach((m,i)=>{
   x+='<measure number="'+(i+1)+'">';
-  if(!i)x+='<attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>'+TS[0]+'</beats><beat-type>'+TS[1]+'</beat-type></time><clef>'+clef+'</clef></attributes>'+(id===1?'<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>'+bpm+'</per-minute></metronome></direction-type><sound tempo="'+bpm+'"/></direction>':'');
+  if(!i)x+='<attributes><divisions>4</divisions><key><fifths>'+KS+'</fifths></key><time><beats>'+TS[0]+'</beats><beat-type>'+TS[1]+'</beat-type></time><clef>'+clef+'</clef></attributes>'+(id===1?'<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>'+bpm+'</per-minute></metronome></direction-type><sound tempo="'+bpm+'"/></direction>':'');
   m.forEach(e=>{
    if(+e.tp>0)x+='<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>'+e.tp+'</per-minute></metronome></direction-type><sound tempo="'+e.tp+'"/></direction>';
    const[ty,dots]=XT[e.u]||['quarter',0],ps=e.r?[null]:pitches(e);
@@ -2185,7 +2214,7 @@ function xmlPart(l,id,bpm){
     const has=(ar,n)=>!!n&&(ar||[]).some(q=>q.d===n.d&&(q.a||0)===(n.a||0)),ts=has(e._ts,n),te=has(e._te,n);
     x+='<note>'+(j?'<chord/>':'')+(n?'<pitch><step>'+'CDEFGAB'[((n.d%7)+7)%7]+'</step>'+(n.a?'<alter>'+n.a+'</alter>':'')+'<octave>'+(4+Math.floor(n.d/7))+'</octave></pitch>':'<rest/>')
      +'<duration>'+Math.round(e.u*4)+'</duration>'+(te?'<tie type="stop"/>':'')+(ts?'<tie type="start"/>':'')+'<type>'+ty+'</type>'+'<dot/>'.repeat(dots)+(n&&n.a?'<accidental>'+(n.a>0?'sharp':'flat')+'</accidental>':'')
-     +(ts||te?'<notations>'+(te?'<tied type="stop"/>':'')+(ts?'<tied type="start"/>':'')+'</notations>':'')+'</note>'})});
+     +(ts||te?'<notations>'+(te?'<tied type="stop"/>':'')+(ts?'<tied type="start"/>':'')+'</notations>':'')+(j===0&&e.lyric?'<lyric><text>'+xEsc(e.lyric)+'</text></lyric>':'')+'</note>'})});
   x+='</measure>'});
  return x+'</part>'}
 async function exportMusicXml(){
@@ -2197,11 +2226,12 @@ async function exportMusicXml(){
  await outFile(nmSafe()+'.musicxml',new TextEncoder().encode(x),'application/vnd.recordare.musicxml+xml','MusicXML')}
 
 /* --- parçayı katmanlara yükleme (MusicXML ve bağlantı için ortak) --- */
-function loadLayers(ls,bpm,name,ts){
+function loadLayers(ls,bpm,name,ts,ks){
  if(playing)stopPlay();
  snap();
  if(tsOk(ts)){TS=ts.map(Number);tsUI()}
- [0,1].forEach(i=>{const l=ls[i]||{ev:[],clef:i?'F':'G'};layers[i].ev=l.ev;layers[i].clef=l.clef||'G';if(l.vol!=null)layers[i].vol=l.vol;if(l.voice)layers[i].voice=l.voice});
+ setKS(ks);ksUI();
+ layers=ensureLayers(ls);
  L=0;ev=layers[0].ev;sel.clear();cur=null;
  if(bpm){const b=Math.max(20,Math.min(300,Math.round(bpm)));$('bpm').value=b;$('bv').textContent=b;$('bpm').dispatchEvent(new Event('input'))}
  if(name!=null)$('nm').value=String(name).slice(0,40);
@@ -2231,7 +2261,7 @@ function parseXml(text){
  const parts=[...doc.querySelectorAll('score-partwise > part')];
  if(!parts.length)throw new Error('Yalnızca "partwise" MusicXML destekleniyor.');
  const q=(n,sel)=>n.querySelector(sel),num=(n,sel,d)=>{const t=q(n,sel)&&q(n,sel).textContent;return t&&!isNaN(+t)?+t:d};
- const srcs=[],temps=[],bars=[];let warn='',tsF=null;
+ const srcs=[],temps=[],bars=[];let warn='',tsF=null,ksF=null;
  for(const part of parts){
   let DIV=4,mS=0,m16=16;const notes=[],clefs={};
   for(const m of part.querySelectorAll(':scope > measure')){
@@ -2240,6 +2270,7 @@ function parseXml(text){
     const t=c.tagName,r16=x=>Math.round(x*4/DIV);
     if(t==='attributes'){
      DIV=num(c,'divisions',DIV);
+      {const kf=q(c,'key > fifths'),kv=kf?parseInt(kf.textContent):NaN;if(ksF===null&&!isNaN(kv))ksF=Math.max(-7,Math.min(7,kv))}
      const b=num(c,'time > beats',0),bt=num(c,'time > beat-type',0);
      if(b&&bt){m16=b*16/bt;if(tsOk([b,bt]))tsF=[b,bt];else warn='Dosya '+b+'/'+bt+' ölçüsünde; desteklenmiyor, ölçüler kayabilir.'}
      c.querySelectorAll('clef').forEach(k=>{const no=k.getAttribute('number')||'1';if(!(no in clefs))clefs[no]=(q(k,'sign')||{}).textContent==='F'?'F':'G'})}
@@ -2254,14 +2285,14 @@ function parseXml(text){
      if(!ch){last=cu;cu+=dur}
      const pp=q(c,'pitch');if(!pp||q(c,'rest'))continue;
      const st='CDEFGAB'.indexOf((q(pp,'step').textContent||'').trim());if(st<0||dur<=0)continue;
-     notes.push({s:s0,e:s0+dur,d:Math.max(-16,Math.min(18,(num(pp,'octave',4)-4)*7+st)),a:Math.max(-1,Math.min(1,Math.round(num(pp,'alter',0)))),tie:!!(q(c,'tie[type="stop"]')||q(c,'notations > tied[type="stop"]')),sf:String(num(c,'staff',1))})}}
+     notes.push({s:s0,e:s0+dur,d:Math.max(-16,Math.min(18,(num(pp,'octave',4)-4)*7+st)),a:Math.max(-1,Math.min(1,Math.round(num(pp,'alter',0)))),lyric:(q(c,'lyric > text')?.textContent||'').trim(),tie:!!(q(c,'tie[type="stop"]')||q(c,'notations > tied[type="stop"]')),sf:String(num(c,'staff',1)),vf:(q(c,'voice')?.textContent||'1').trim()})}}
    mS+=m16}
-  const sf=[...new Set(notes.map(n=>n.sf))].sort();
-  (sf.length>1?sf:[sf[0]||'1']).forEach(f=>srcs.push({notes:sf.length>1?notes.filter(n=>n.sf===f):notes,clef:clefs[f]||clefs['1']||'G'}))}
- let skipped=srcs.length>2?srcs.slice(2).reduce((a,b)=>a+b.notes.length,0):0;
+  const sf=[...new Set(notes.map(n=>n.sf+'|'+n.vf))];
+  (sf.length?sf:['1|1']).forEach(f=>{const staff=f.split('|')[0];srcs.push({notes:notes.filter(n=>n.sf+'|'+n.vf===f),clef:clefs[staff]||clefs['1']||'G'})})}
+ let skipped=srcs.length>5?srcs.slice(5).reduce((a,b)=>a+b.notes.length,0):0;
  const lane=(notes,nl)=>{
   const gm=new Map();
-  notes.slice().sort((a,b)=>a.s-b.s||b.d-a.d).forEach(n=>{const k=n.s+':'+n.e;let g=gm.get(k);if(!g){g={s:n.s,e:n.e,ns:[],tie:n.tie};gm.set(k,g)}if(!g.ns.some(x=>x.d===n.d&&x.a===n.a))g.ns.push({d:n.d,a:n.a});g.tie=g.tie&&n.tie});
+  notes.slice().sort((a,b)=>a.s-b.s||b.d-a.d).forEach(n=>{const k=n.s+':'+n.e;let g=gm.get(k);if(!g){g={s:n.s,e:n.e,ns:[],tie:n.tie,lyric:n.lyric||''};gm.set(k,g)}if(!g.lyric&&n.lyric)g.lyric=n.lyric;if(!g.ns.some(x=>x.d===n.d&&x.a===n.a))g.ns.push({d:n.d,a:n.a});g.tie=g.tie&&n.tie});
   const out=Array.from({length:nl},()=>[]);
   [...gm.values()].sort((a,b)=>a.s-b.s).forEach(g=>{
    g.ns.sort((a,b)=>b.d-a.d);
@@ -2274,12 +2305,12 @@ function parseXml(text){
   for(const g of ln){
    if(g.s>c)fillUnits(c,g.s,REST_SZ,u=>dfR(u),out,BAR);
    const h=g.ns[0],rest=g.ns.slice(1).reverse();
-   const k0=out.length;fillUnits(g.s,g.e,NOTE_SZ,u=>{const e=dfN(h.d,u,h.a);if(rest.length)e.chord=rest.map(n=>({d:n.d,a:n.a}));return e},out,BAR);
+   const k0=out.length;fillUnits(g.s,g.e,NOTE_SZ,u=>{const e=dfN(h.d,u,h.a);if(g.lyric)e.lyric=g.lyric;if(rest.length)e.chord=rest.map(n=>({d:n.d,a:n.a}));return e},out,BAR);
    for(let k=k0;k<out.length-1;k++)out[k].tie=1;c=g.e}
   return out};
  let lanes,clefs2;
- if(srcs.length>=2){lanes=srcs.slice(0,2).map(x=>lane(x.notes,1)[0]);clefs2=srcs.slice(0,2).map(x=>x.clef)}
- else{lanes=lane(srcs[0].notes,2);clefs2=[srcs[0].clef,srcs[0].clef]}
+ if(srcs.length>=2){lanes=srcs.slice(0,5).map(x=>lane(x.notes,1)[0]);clefs2=srcs.slice(0,5).map(x=>x.clef)}
+ else{lanes=lane(srcs[0].notes,5);clefs2=Array(5).fill(srcs[0].clef)}
  let cut=0;const MAXEV=2000;
  const ls=lanes.map((ln,i)=>{const a=toEv(ln);if(a.length>MAXEV){cut+=a.length-MAXEV;a.length=MAXEV}return{ev:a,clef:clefs2[i]}});
  if(!ls.some(l=>l.ev.length))throw new Error('Dosyada nota bulunamadı.');
@@ -2293,13 +2324,13 @@ function parseXml(text){
  {const A=ls[0].ev,ps=[];let c16=0;A.forEach(e=>{ps.push(c16);c16+=Math.round(e.u*4)});
   temps.filter(t=>t.s>0&&t.bpm>=20&&t.bpm<=300).forEach(t=>{const i=ps.findIndex(x=>x>=t.s);if(i>=0)A[i].tp=Math.round(t.bpm)})}
  const tp=doc.querySelector('sound[tempo]'),title=doc.querySelector('work-title,movement-title');
- return{ts:tsF,layers:ls,skipped,warn:warn+(cut?(warn?' ':'')+'Çok uzun: '+cut+' olay kırpıldı.':''),bpm:tp?+tp.getAttribute('tempo'):0,title:title&&title.textContent.trim()}}
+ return{ts:tsF,ks:ksF,layers:ls,skipped,warn:warn+(cut?(warn?' ':'')+'Çok uzun: '+cut+' olay kırpıldı.':''),bpm:tp?+tp.getAttribute('tempo'):0,title:title&&title.textContent.trim()}}
 async function importMusicXml(file){
  if(!file)return;
  try{
   const r=parseXml(await xmlText(file));
-  loadLayers(r.layers,r.bpm,r.title||file.name.replace(/\.[^.]+$/,''),r.ts);
-  $('st').textContent='MusicXML yüklendi — Katman 1: '+r.layers[0].ev.length+', Katman 2: '+r.layers[1].ev.length+' olay'+(r.skipped?', atlanan nota: '+r.skipped:'')+(r.warn?'. '+r.warn:'.')
+  loadLayers(r.layers,r.bpm,r.title||file.name.replace(/\.[^.]+$/,''),r.ts,r.ks||0);
+  $('st').textContent='MusicXML yüklendi — '+r.layers.map((l,i)=>'Katman '+(i+1)+': '+l.ev.length).join(', ')+' olay'+(r.skipped?', atlanan nota: '+r.skipped:'')+(r.warn?'. '+r.warn:'.')
  }catch(e){$('st').textContent='MusicXML içe aktarılamadı: '+(e&&e.message||e)}}
 $('xmlIn').addEventListener('change',e=>{importMusicXml(e.target.files[0]);e.target.value=''});
 
@@ -2323,8 +2354,18 @@ function scoreCanvas(maxScale){
   img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Görüntü oluşturulamadı.'))};
   img.src=u})}
 const cvBytes=async(cv,type,qlt)=>new Uint8Array(await(await new Promise(r=>cv.toBlob(r,type,qlt))).arrayBuffer());
+function exportHeader(cv,sc){
+ const title=($('pieceTitle').value||'').trim(),composer=($('composer').value||'').trim();
+ if(!title&&!composer)return cv;
+ const h=Math.round(58*sc),out=document.createElement('canvas');out.width=cv.width;out.height=cv.height+h;
+ const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,out.width,out.height);
+ x.fillStyle='#1B2430';x.textAlign='center';x.textBaseline='middle';
+ if(title){x.font='600 '+Math.round(19*sc)+'px Figtree,system-ui,sans-serif';x.fillText(title,out.width/2,Math.round(21*sc),out.width-Math.round(36*sc))}
+ if(composer){x.font='400 '+Math.round(11*sc)+'px Figtree,system-ui,sans-serif';x.fillStyle='#586273';x.fillText(composer,out.width/2,Math.round(title?42:29)*sc,out.width-Math.round(36*sc))}
+ x.drawImage(cv,0,h);return out;
+}
 async function exportPNG(){
- try{const{cv}=await scoreCanvas(2);await outFile(nmSafe()+'.png',await cvBytes(cv,'image/png'),'image/png','PNG')}
+ try{const{cv,sc}=await scoreCanvas(2),out=exportHeader(cv,sc);await outFile(nmSafe()+'.png',await cvBytes(out,'image/png'),'image/png','PNG')}
  catch(e){$('st').textContent=e&&e.message||'PNG oluşturulamadı.'}}
 function mkPdf(imgs){
  const PW=595,PH=842,M=28,te=new TextEncoder(),parts=[],off=[];let len=0;
@@ -2351,7 +2392,8 @@ async function exportPDF(){
    const y0=k?TOP+k*per*SYSH-45:0,y1=k===np-1?H:TOP+(k+1)*per*SYSH-45,sy=Math.round(y0*sc),sh=Math.max(1,Math.round(y1*sc)-sy);
    const pc=document.createElement('canvas');pc.width=cv.width;pc.height=sh;
    const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,sh);x.drawImage(cv,0,sy,cv.width,sh,0,0,cv.width,sh);
-   imgs.push({jpg:await cvBytes(pc,'image/jpeg',.92),w:pc.width,h:sh})}
+   const pageCanvas=k===0?exportHeader(pc,sc):pc;
+   imgs.push({jpg:await cvBytes(pageCanvas,'image/jpeg',.92),w:pageCanvas.width,h:pageCanvas.height})}
   await outFile(nmSafe()+'.pdf',new Uint8Array(await mkPdf(imgs).arrayBuffer()),'application/pdf','PDF')
  }catch(e){$('st').textContent=e&&e.message||'PDF oluşturulamadı.'}}
 
@@ -2362,7 +2404,7 @@ const zpipe=async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream()
 async function shareLink(){
  try{
   if(!hasNotes()){$('st').textContent='Bağlantı için önce nota ekle.';return}
-  const data={v:1,ts:TS.slice(),b:+$('bpm').value,t:$('nm').value,l:layers.map(l=>({c:l.clef,e:l.ev,vol:l.vol,voice:l.voice}))},raw=new TextEncoder().encode(JSON.stringify(data));
+  const data={v:1,ts:TS.slice(),ks:KS,b:+$('bpm').value,t:$('nm').value,l:layers.map(l=>({c:l.clef,e:l.ev,vol:l.vol,voice:l.voice}))},raw=new TextEncoder().encode(JSON.stringify(data));
   const z=typeof CompressionStream==='function'?'z'+u8b64(await zpipe(raw,CompressionStream)):'r'+u8b64(raw);
   const url=location.href.split('#')[0]+'#p='+z;
   try{history.replaceState(null,'','#p='+z)}catch(e){}
@@ -2380,12 +2422,18 @@ async function loadFromHash(){
   const k=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(+v)||0));
   const cl=e=>{const o={d:k(e.d,-16,18),a:k(e.a,-1,1),u:+e.u};if(e.r)o.r=1;if(e.tie&&!e.r)o.tie=1;if(e.rs)o.rs=1;if(+e.vs>0)o.vs=k(e.vs,1,3);if(e.ve)o.ve=1;if(+e.tp>0)o.tp=k(e.tp,20,300);if(+e.re>1)o.re=k(e.re,2,16);
    if(Array.isArray(e.chord)&&!e.r)o.chord=e.chord.slice(0,8).map(n=>({d:k(n.d,-16,18),a:k(n.a,-1,1)}));return o};
-  const ls=d.l.slice(0,2).map(l=>({ev:(Array.isArray(l.e)?l.e:[]).slice(0,2000).filter(e=>e&&[.25,.5,.75,1,1.5,2,3,4].includes(+e.u)).map(cl),clef:l.c==='F'?'F':'G',vol:l.vol==null?null:k(l.vol,0,150),voice:['piano','guitar'].includes(l.voice)?l.voice:null}));
-  loadLayers(ls,+d.b||0,String(d.t||''),d.ts);
+  const ls=d.l.slice(0,5).map(l=>({ev:(Array.isArray(l.e)?l.e:[]).slice(0,2000).filter(e=>e&&[.25,.5,.75,1,1.5,2,3,4].includes(+e.u)).map(cl),clef:l.c==='F'?'F':'G',vol:l.vol==null?null:k(l.vol,0,150),voice:['piano','guitar'].includes(l.voice)?l.voice:null}));
+  loadLayers(ls,+d.b||0,String(d.t||''),d.ts,d.ks);
   $('st').textContent='Paylaşılan parça yüklendi.'
  }catch(e){$('st').textContent='Bağlantıdaki parça okunamadı.'}}
 function tsUI(){const x=$('tsSel');if(!x)return;if(!x.options.length)TSL.forEach(t=>x.add(new Option(tsTxt(t),tsTxt(t))));x.value=tsTxt(TS)}
 $('tsSel').addEventListener('change',e=>{if(playing){tsUI();return}const[n,d]=e.target.value.split('/').map(Number);snap();commit();TS=[n,d];sel.clear();cur=null;render();info();$('st').textContent='Ölçü: '+tsTxt(TS)});
+const KS_SH=['Sol majör / Mi minör','Re majör / Si minör','La majör / Fa♯ minör','Mi majör / Do♯ minör','Si majör / Sol♯ minör','Fa♯ majör / Re♯ minör','Do♯ majör / La♯ minör'],
+ KS_FL=['Fa majör / Re minör','Si♭ majör / Sol minör','Mi♭ majör / Do minör','La♭ majör / Fa minör','Re♭ majör / Si♭ minör','Sol♭ majör / Mi♭ minör','Do♭ majör / La♭ minör'],
+ ksTxt=k=>k===0?'Do majör / La minör':Math.abs(k)+(k>0?'♯':'♭')+' '+(k>0?KS_SH:KS_FL)[Math.abs(k)-1];
+function ksUI(){const x=$('ksSel');if(x){if(!x.options.length)for(let k=-7;k<=7;k++)x.add(new Option(ksTxt(k),String(k)));x.value=String(KS)}try{ui()}catch(e){}}
+$('ksSel').addEventListener('change',e=>{if(playing){ksUI();return}snap();commit();setKS(e.target.value);if(KS)acc='k';sel.clear();cur=null;ui();render();info();$('st').textContent='Armür: '+ksTxt(KS)});
+ksUI();
 tsUI();
 let tpIdx=-1;
 function tpOpen(){if(playing)return;const ids=selIdx();if(!ids.length){$('st').textContent='Önce temponun değişeceği notayı seç.';return}
@@ -2481,7 +2529,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rcDlg').hidden)
 </script>
 <script>
 (function(){
-const D={", ses: ":", voice: ","Gitar":"Guitar","Bu işlem tüm katmanlardaki notaları silecektir.\\nDevam etmek istiyor musunuz?":"This will delete all notes in every layer.\\nDo you want to continue?","Yalnızca seçili katmanı temizle":"Clear only the selected layer","Tüm katmanlar temizlendi. Dokunarak yeniden başla.":"All layers cleared. Tap to start again.","Gitar sesi hazırlanıyor…":"Preparing guitar sound…","Hazırlanıyor…":"Preparing…"," · Bas gitar":" · Bass guitar","Ritim ızgarası":"Rhythm grid","Sekizlik (önerilen)":"Eighth notes (recommended)","Onaltılık (ayrıntılı)":"Sixteenth notes (detailed)","Ritim":"Rhythm","Serbest ritim (her nota seçili süreyle)":"Free rhythm (each note uses the selected duration)","Tempoya göre (metronomla)":"Follow tempo (with metronome)","Çalarak yazıldı: ${n} nota.":"Written by playing: ${n} notes.","Aletini mikrofona yakın çal. Notalar aktif katmana yazılır. Tek ses (melodi) algılanır. Serbest ritimde her nota seçili süreyle yazılır; tempo modunda bir ölçülük geri sayım olur.":"Play close to the microphone. Notes are written to the active layer. Single notes (melody) are detected. In free rhythm each note gets the selected duration; tempo mode has a one-bar count-in.","🎤 Çalarak yaz":"🎤 Play to write","🎤 Çalarak nota yaz":"🎤 Write notes by playing","Aktarım":"Transposition","Do (aktarma yok)":"C (no transposition)","Si♭ aleti (klarnet, trompet)":"B♭ instrument (clarinet, trumpet)","Mi♭ aleti (alto saksafon)":"E♭ instrument (alto sax)","Fa aleti (korno)":"F instrument (horn)","Oktav yukarı":"Octave up","Oktav aşağı":"Octave down","Kayıt sırasında da metronom çal (kulaklıkla)":"Keep the metronome on while recording (with headphones)","Kaydı başlat":"Start recording","Bitir ve yaz":"Finish and write","● Çal":"● Play","Dinleniyor…":"Listening…","Algılanan:":"Detected:","Yazılan nota: ${n}":"Notes captured: ${n}","Tempo 20–300 arası olmalı.":"Tempo must be between 20 and 300.","Mikrofon açılamadı.":"Could not open the microphone.","Çalarak yazmak için önce çalmayı durdur.":"Stop playback before recording.","Nota algılanmadı. Mikrofona daha yakın çal.":"No notes detected. Play closer to the microphone.","Çalarak yazıldı: ${n} nota, tempo ${b}.":"Written by playing: ${n} notes, tempo ${b}."," (${ntpCut} değişim atlandı)": " (${ntpCut} changes skipped)", " (seçili notadan itibaren).": " (from the selected note).", " Uzun bağlantı; bazı uygulamalar kesebilir.": " Long link; some apps may truncate it.", " dosyasını kaydet.": " file.", " düzenleniyor.": " is being edited.", " kaydedildi (zip içinde).": " saved (inside zip).", " kez çalınır.": " times.", " ms − tepki payı ": " ms − reaction allowance ", " ms. Ölçümler ": " ms. Measurements are ", " nota kopyalandı.": " notes copied.", " nota seçili.": " notes selected.", " nota yapıştırıldı.": " notes pasted.", " olay kırpıldı.": " events trimmed.", " yeni sekmede açıldı; oradan kaydedebilirsin.": " opened in a new tab; you can save it from there.", " · Döngü: ": " · Loop: ", " ölçüsünde; desteklenmiyor, ölçüler kayabilir.": " in this measure; not supported, measures may shift.", "). Tekrar işaretini (:‖) ayrıca ekle; 2. turda 1. bitiş atlanır.": "). Add the repeat sign (:‖) separately; the 1st ending is skipped on the 2nd pass.", "+10 sn": "+10 s", "+3 sn": "+3 s", ", B seçilmedi": ", B not set", ", kırpılan olay: ${cut}": ", trimmed events: ${cut}", ", tempo değişimi: ${ntp}": ", tempo changes: ${ntp}", ". bitiş eklendi (ölçü ": ". ending added (measure ", "1 nota": "1 note", "1. bitiş": "1st ending", "10 saniye geri": "Back 10 seconds", "10 saniye ileri": "Forward 10 seconds", "2 nota": "2 notes", "2. bitiş": "2nd ending", "20–300 arası bir değer gir.": "Enter a value between 20 and 300.", "3 nota": "3 notes", "3 saniye geri": "Back 3 seconds", "3 saniye ileri": "Forward 3 seconds", "4 nota": "4 notes", "5 nota": "5 notes", "6 nota": "6 notes", "7 nota": "7 notes", "8 nota": "8 notes", "A için ekranda bir nota olmalı.": "There must be a note on screen for A.", "A noktası ayarlandı.": "Point A set.", "A: ölçü ": "A: measure ", "Adsız parça": "Untitled piece", "Akor ekleme kapatıldı.": "Chord entry turned off.", "Akor ekleme: Açık": "Chord entry: On", "Akor en az bir notadan oluşmalı.": "A chord needs at least one note.", "Akor notası kaldırıldı.": "Chord note removed.", "Aktif porteyi ve nota görünümünü seç.": "Choose the active staff and note view.", "Anahtar: Sol": "Clef: Treble", "Atla ›": "Skip ›", "Aynı ana nota ekle": "Add note at same time", "Aynı ana nota eklemek için tek bir normal nota seç.": "Select a single regular note to add a note at the same time.", "Aynı anda çalacak nota eklendi.": "Simultaneous note added.", "Aç": "Open", "Açık": "On", "B için ekranda bir nota olmalı.": "There must be a note on screen for B.", "B noktası ayarlandı.": "Point B set.", "B, A’dan sonra olmalı.": "B must come after A.", "Bağ eklendi (": "Tie added (", "Bağ eklendi, ama sonraki nota aynı perdede değil; o yüzden çizilmiyor.": "Tie added, but the next note isn't the same pitch, so it isn't drawn.", "Bağ kaldırıldı.": "Tie removed.", "Bağ ⁀": "Tie ⁀", "Bağlantı hazır": "Link ready", "Bağlantı için önce nota ekle.": "Add notes first to make a link.", "Bağlantı kopyalandı": "Link copied", "Bağlantı oluşturulamadı: ": "Couldn't create link: ", "Bağlantıdaki parça okunamadı.": "Couldn't read the piece in the link.", "Bağlantıyı kopyala:": "Copy the link:", "Başla!": "Start!", "Başlamak için Oynat'a bas.": "Press Play to start.", "Başlat": "Start", "Beni takip et": "Follow me", "Bitiş parantezi kaldırıldı.": "Ending bracket removed.", "Bitişi kaldır": "Remove ending", "Bluetooth kulaklıkta ses geç gelir. 5 kez kısa bip çalacak; her birini duyduğun anda butona bas, önceden tahmin etme. Kulaklığı tak ve sessiz bir yerde dene.": "Sound arrives late on Bluetooth headphones. A short beep will play 5 times; press the button the moment you hear each one, without guessing ahead. Put your headphones on and try in a quiet place.", "Boyut": "Size", "Bu MIDI dosyası SMPTE zamanlamalı, desteklenmiyor.": "This MIDI file uses SMPTE timing, which isn't supported.", "Bu adla kayıtlı bir partisyon var. Üzerine yazılsın mı?": "A piece with this name already exists. Overwrite it?", "Bu işlem seçili katmandaki tüm notaları silecektir.\nDevam etmek istiyor musunuz?": "This will delete all notes in the selected layer.\nDo you want to continue?", "Bu katmanda gösterilecek nota bulunamadı.": "No notes to show in this layer.", "Bu partisyonu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.": "Are you sure you want to delete this piece? This can't be undone.", "Bu pencerede mikrofon API'si yok (güvenli bağlantı gerekir).": "The microphone API isn't available in this window (a secure connection is required).", "Bu tarayıcı .mxl açamıyor; MuseScore'da \"MusicXML (.musicxml)\" olarak kaydet.": "This browser can't open .mxl; in MuseScore, save as \"MusicXML (.musicxml)\".", "Bu tarayıcı ekranı açık tutmayı desteklemiyor.": "This browser doesn't support keeping the screen on.", "Büyük": "Large", "DUYUYORUM": "I HEAR IT", "Daha fazla ▾": "More ▾", "Devam et": "Continue", "Diyatonik alt": "Diatonic down", "Diyatonik üst": "Diatonic up", "Diğer düzenleme araçları": "More editing tools", "Do, Re, Mi tuşlarına bas. Notaya dokun: düzenle.": "Press the Do, Re, Mi keys. Tap a note to edit.", "Dokunduğun yere nota eklenir.": "A note is added where you tap.", "Dosya MIDI olarak okunamadı.": "The file couldn't be read as MIDI.", "Dosya içinde ": "In the file, ", "Dosyada nota bulunamadı.": "No notes found in the file.", "Duyulmadı; bu tur tekrarlanıyor.": "Didn't hear it; repeating this round.", "Döngü": "Loop", "Döngü açık.": "Loop on.", "Döngü başlangıcı A": "Loop start A", "Döngü için B noktasını da ayarla.": "Set point B for the loop too.", "Döngü kapalı.": "Loop off.", "Döngü sonu B": "Loop end B", "Dörtlük": "Quarter", "Dışa aktarmak için önce nota ekle.": "Add notes first to export.", "Ekran uyanık tutulamadı.": "Couldn't keep the screen awake.", "Ekranı açık tut": "Keep screen on", "Es bağlanamaz.": "Rests can't be tied.", "Evet": "Yes", "Fa (bas) anahtarı seçildi.": "Bass (F) clef selected.", "Flüt": "Flute", "Gecikme": "Delay", "Geri al": "Undo", "Geri alındı.": "Undone.", "Geri bildirim": "Feedback", "Geri sayım": "Countdown", "Geçerli nota portesi": "Current note staff", "Görüntü oluşturulamadı.": "Couldn't create the image.", "Gösterim": "Display", "Hayır": "No", "Hazır Parça 1": "Sample Piece 1", "Hazır Parça 2": "Sample Piece 2", "Hazır Parça 3": "Sample Piece 3", "Hazır ol; sesi duyar duymaz bas.": "Get ready; press as soon as you hear the sound.", "Hazır ses seviyeleri": "Volume presets", "Hazırlan...": "Get ready...", "Kaldır": "Remove", "Kapalı": "Off", "Kapat": "Close", "Kapat ✕": "Close ✕", "Katman ve görünüm": "Layer and view", "Katman: 1/2": "Layer: 1/2", "Katmanları, nota girişini ve çalma seçeneklerini düzenle.": "Edit layers, note entry and playback options.", "Kaydedilemedi: bu tarayıcıda kayıt kullanılamıyor.": "Couldn't save: saving isn't available in this browser.", "Kaydet": "Save", "Kayıtlı parça yok.": "No saved pieces.", "Kopyala": "Copy", "Kulaklık gecikmesi: ": "Headphone delay: ", "Kulaklık takman önerilir.": "Wearing headphones is recommended.", "Küçük": "Small", "MIDI dosyası indirildi: ": "MIDI file downloaded: ", "MIDI dosyası kaydedildi (zip içinde).": "MIDI file saved (inside zip).", "MIDI dosyası yeni sekmede açıldı; oradan kaydedebilirsin.": "MIDI file opened in a new tab; you can save it from there.", "MIDI dışa aktarılamadı.": "Couldn't export MIDI.", "MIDI indir": "Download MIDI", "MIDI içe aktar": "Import MIDI", "MIDI içinde nota bulunamadı.": "No notes found in the MIDI.", "MIDI yüklendi — Katman 1: ${evs[0].length}, Katman 2: ${evs[1].length} olay, atlanan nota: ${skipped}": "MIDI loaded — Layer 1: ${evs[0].length}, Layer 2: ${evs[1].length} events, skipped notes: ${skipped}", "Metronom": "Metronome", "Metronom BPM": "Metronome BPM", "Mikrofon açılamadı: ": "Couldn't open microphone: ", "Mikrofon başka bir uygulama tarafından kullanılıyor.": "The microphone is in use by another app.", "Mikrofon bulunamadı.": "No microphone found.", "Mikrofon izni yok. Sayfa HTTPS adresinden açılmalı; tarayıcıda ve Android ayarlarında mikrofon izni açık olmalı.": "No microphone permission. The page must be opened over HTTPS, and microphone access must be allowed in the browser and Android settings.", "MusicXML indir": "Download MusicXML", "MusicXML içe aktar": "Import MusicXML", "MusicXML içe aktarılamadı: ": "Couldn't import MusicXML: ", "MusicXML yüklendi — Katman 1: ": "MusicXML loaded — Layer 1: ", "Nota bemol/bekar/diyez olarak güncellendi.": "Note updated to flat/natural/sharp.", "Nota düzenleme": "Note editing", "Nota girişi": "Note entry", "Nota türünü ve süresini belirle.": "Set the note type and duration.", "Notaları isimlendir: ": "Name notes: ", "Notaları isimlendir: Kapalı": "Name notes: Off", "Notaya dokun: düzenle. Boşluğa dokun: ekle.": "Tap a note to edit. Tap empty space to add.", "Notayı aşağı taşı": "Move note down", "Notayı yukarı taşı": "Move note up", "Oktav alt": "Octave down", "Oktav farkı": "Octave shift", "Oktav üst": "Octave up", "Oktav ↑": "Octave ↑", "Oktav ↓": "Octave ↓", "Onaltılık": "Sixteenth", "Onaylamak için Evet’e bir kez daha bas.": "Press Yes once more to confirm.", "Orta": "Medium", "Oynat": "Play", "Oynatma modu": "Playback mode", "PDF oluşturulamadı.": "Couldn't create the PDF.", "PNG oluşturulamadı.": "Couldn't create the PNG.", "Partisyon ayarları": "Score settings", "Partisyon yazıcı ve prompter": "Score editor and prompter", "Partisyonu dinle, kontrol et ve kaydetmeye hazırla.": "Listen to the score, check it and get it ready to save.", "Parça adı": "Piece name", "Parça tamamlandı.": "Piece finished.", "Paylaşma menüsünden ": "In the share menu, save the ", "Paylaşma menüsünden MIDI dosyasını kaydet.": "Save the MIDI file from the share menu.", "Paylaşılan parça yüklendi.": "Shared piece loaded.", "Piyano": "Piano", "Porte + solfej": "Staff + solfège", "Porte nedir?": "What is Porte?", "Porte, oynatma modu": "Staff, playback mode", "Porte, partisyon yazıcı ve prompter": "Porte, score editor and prompter", "Porte, tarayıcıda çalışan ücretsiz bir nota yazma programı ve prompterdır. Porteye dokunarak ya da Solfej tuşlarıyla nota yazabilir, iki katmanlı partisyonlar hazırlayabilir, tekrar, volta, bağ ve tempo değişimi ekleyebilirsin.": "Porte is a free note-writing program and prompter that runs in your browser. You can write notes by tapping the staff or using the solfège keys, build two-layer scores, and add repeats, endings, ties and tempo changes.", "Portede başka bir perdeye dokun veya Solfej modunda nota tuşlarına bas. Nota aynı ana eklenecek.": "Tap another pitch on the staff or press the note keys in Solfège mode. The note will be added at the same time.", "Porteye dokun ya da Solfej tuşlarına bas. Aynı anda birden fazla nota için bir notayı seçip “Aynı ana nota ekle”yi kullan.": "Tap the staff or press the Solfège keys. To add several notes at the same time, select a note and use “Add note at same time”.", "Ritim ve işaretler": "Rhythm and marks", "Saydam katman: Kapalı": "Ghost layer: Off", "Sembol": "Symbol", "Ses": "Sound", "Ses kaynağı": "Sound source", "Ses seviyesi (Katman 1)": "Volume (Layer 1)", "Sesi duyduğunda butona bas.": "Press the button when you hear the sound.", "Seçili katman": "Selected layer", "Seçili katman temizlendi. Dokunarak yeniden başla.": "Selected layer cleared. Tap to start again.", "Seçili nota ile aynı anda çalacak nota ekle": "Add a note that plays at the same time as the selected note", "Seçili notadan itibaren bu tempo kullanılır.": "This tempo is used from the selected note onward.", "Seçili notadan itibaren tempoyu değiştir": "Change the tempo from the selected note onward", "Seçili notayı sonraki aynı perdeli notaya bağla / bağı kaldır": "Tie the selected note to the next note of the same pitch / remove the tie", "Seçili ölçülerdeki bitiş parantezini kaldır": "Remove the ending bracket from the selected measures", "Seçili ölçülere 1. bitiş parantezi ekle": "Add a 1st ending bracket to the selected measures", "Seçili ölçülere 2. bitiş parantezi ekle": "Add a 2nd ending bracket to the selected measures", "Seçimde bitiş parantezi yok.": "No ending bracket in the selection.", "Seçimden sonra ekle": "Insert after selection", "Seçimden çal": "Play from selection", "Seçimi kapat": "Clear selection", "Sil": "Delete", "Sol anahtarı seçildi.": "Treble (G) clef selected.", "Solfej": "Solfège", "Sona ekle": "Add to end", "Sonraki notalar": "Next notes", "Sus": "Rest", "Süre +": "Duration +", "Süre −": "Duration −", "Süreyi kısalt": "Shorten duration", "Süreyi uzat": "Lengthen duration", "Sıkıştırılmış dosya okunamadı.": "Couldn't read the compressed file.", "Takip: Başlat'a bas, ilk notayı çal. ": "Follow: press Start, then play the first note. ", "Tam ekran": "Full screen", "Tam ekrandan çık": "Exit full screen", "Tamam": "OK", "Tekrar dene": "Try again", "Tekrar ekle": "Add repeat", "Tekrar ekle ↻": "Add repeat ↻", "Tekrar sayısı": "Repeat count", "Tekrar ×": "Repeat ×", "Tekrarlayıcı eklendi: bu bölüm ": "Repeat added: this section plays ", "Tekrarlayıcı kaldırıldı.": "Repeat removed.", "Tekrarı kaldır": "Remove repeat", "Tekrarı kaldırmak için bölümü seç.": "Select the section to remove the repeat.", "Temizle": "Clear", "Tempo değişimi": "Tempo change", "Tempo değişimi kaldırıldı.": "Tempo change removed.", "Tempo değişimi: ♩=": "Tempo change: ♩=", "Tempoyu 5 artır": "Increase tempo by 5", "Tempoyu 5 azalt": "Decrease tempo by 5", "Tepki payı": "Reaction allowance", "Toplu seçim": "Multi-select", "Toplu seçim kapandı; yalnızca son nota seçili.": "Multi-select off; only the last note is selected.", "Toplu: Kapalı": "Multi: Off", "Tüm katmanlar": "All layers", "Tüm katmanlar temizlendi.": "All layers cleared.", "Tüm katmanları temizle": "Clear all layers", "Tümünü seç": "Select all", "Vazgeç": "Cancel", "XML okunamadı.": "Couldn't read the XML.", "Yalnızca \"partwise\" MusicXML destekleniyor.": "Only \"partwise\" MusicXML is supported.", "Yapıştır": "Paste", "Yazdığın notayı flüt ya da piyano sesiyle dinleyebilir, metronomla çalışabilir, prompter modunda partisyonu çalarken takip edebilirsin. Bluetooth kulaklık için gecikme ölçümü bulunur. MIDI ve MusicXML içe/dışa aktarma, PNG ve PDF çıktı desteklenir; internet bağlantısı olmadan yazdığın notalar tarayıcında saklanır.": "You can listen to your notes with flute or piano sound, practice with the metronome, and follow the score as it plays in prompter mode. A delay measurement is available for Bluetooth headphones. MIDI and MusicXML import/export and PNG and PDF output are supported; the notes you write are stored in your browser, even without an internet connection.", "Yazı": "Text", "Yeni notalar kesikli çizgiye eklenir.": "New notes are added at the dashed line.", "dağınık, tekrar denemen önerilir": "scattered, trying again is recommended", "kapalı": "off", "sn": "s", "tutarlı": "consistent", "ÇALIŞMA ALANI": "WORKSPACE", "Çal": "Play", "Çalma kontrolleri": "Playback controls", "Çalma ve tempo": "Playback and tempo", "Çok büyük": "Extra large", "Çok erken! Sesi bekle, duyunca bas.": "Too early! Wait for the sound, then press.", "Çok uzun: ": "Too long: ", "Çık ✕": "Exit ✕", "Ölçü": "Measure", "Ölçü, artikülasyon ve tekrar seçenekleri.": "Measure, articulation and repeat options.", "Ölçü: ": "Measure: ", "Önce bitiş parantezi altına alınacak ölçüleri seç.": "First select the measures to put under an ending bracket.", "Önce hangi notanın arkasına ekleneceğini seç.": "First select which note to add after.", "Önce kaldırılacak bitişin ölçüsünü seç.": "First select the measure of the ending to remove.", "Önce kopyala.": "Copy first.", "Önce kopyalanacak notaları seç.": "First select the notes to copy.", "Önce nota ekle.": "Add notes first.", "Önce nota seç.": "Select a note first.", "Önce tek bir normal nota seç.": "First select a single regular note.", "Önce tekrarlanacak ölçüleri seç.": "First select the measures to repeat.", "Önce temponun değişeceği notayı seç.": "First select the note where the tempo changes.", "Önizleme": "Preview", "ölçü ": "measure ", "İkilik": "Half", "İleri al": "Redo", "İleri alındı.": "Redone.", "İndirme iptal edildi.": "Download canceled.", "İptal": "Cancel", "Şu anki nota": "Current note", "” açıldı.": "” opened.", "↺ Baştan": "↺ Restart", "−10 sn": "−10 s", "−3 sn": "−3 s", "▶ Baştan": "▶ Restart", "▶ Oynat": "▶ Play", "▶ Çal": "▶ Play", "🎤 Mikrofon": "🎤 Microphone", "🎧 Kulaklık modu": "🎧 Headphone mode", "🔗 Bağlantı": "🔗 Link", " (fark ": " (spread ", " (ilk nota)": " (first note)", " eklendi.": " added.", " indirildi.": " downloaded.", " ms = tahmini gecikme ": " ms = estimated delay ", " nota).": " notes).", " yok.": " not available.", " · Bas piyano": " · Bass piano", ", Katman 2: ": ", Layer 2: ", ", atlanan nota: ": ", skipped notes: ", "1 olay · ": "1 event · ", "2. oktav": "Octave 2", "3. oktav": "Octave 3", "4. oktav": "Octave 4", "5. oktav": "Octave 5", "Anahtar: ": "Clef: ", "Bir daha.": "Once more.", "Birlik": "Whole", "Bu katmanda nota yok.": "No notes in this layer.", "Daha fazla": "More", "Dosya ": "File ", "Durdur": "Stop", "Es eklendi.": "Rest added.", "Evet (": "Yes (", "Fa (bas": "Bass (F", "Geri bildirim: Oynat'a bas. ": "Feedback: press Play. ", "Katman ": "Layer ", "Katman": "Layer", "Katman: ": "Layer: ", "Nota": "Note", "Nota ": "Note ", "Notalar sona eklenecek.": "Notes will be added at the end.", "Ortalama: ": "Average: ", "Saydam katman: ": "Ghost layer: ", "Sekizlik": "Eighth", "Ses seviyesi (Katman ": "Volume (Layer ", "Toplu: ": "Multi: ", "beni takip et": "follow me", "” kaydedildi.": "” saved.", "▶ Devam": "▶ Resume", "Porte – Ücretsiz Online Nota Yazma ve Partisyon Programı": "Porte – Free Online Music Notation and Score Editor", "Porte, ücretsiz online nota editörü ve prompter. Telefonda ya da bilgisayarda nota yaz, flüt ve piyano sesiyle çal, MIDI/MusicXML aktar, PDF al.": "Porte is a free online notation editor and prompter. Write notes on your phone or computer, play them with flute and piano sounds, import MIDI/MusicXML, export PDF."};
+const D={"Armür":"Key","Do majör / La minör":"C major / A minor","1♯ Sol majör / Mi minör":"1♯ G major / E minor","2♯ Re majör / Si minör":"2♯ D major / B minor","3♯ La majör / Fa♯ minör":"3♯ A major / F♯ minor","4♯ Mi majör / Do♯ minör":"4♯ E major / C♯ minor","5♯ Si majör / Sol♯ minör":"5♯ B major / G♯ minor","6♯ Fa♯ majör / Re♯ minör":"6♯ F♯ major / D♯ minor","7♯ Do♯ majör / La♯ minör":"7♯ C♯ major / A♯ minor","1♭ Fa majör / Re minör":"1♭ F major / D minor","2♭ Si♭ majör / Sol minör":"2♭ B♭ major / G minor","3♭ Mi♭ majör / Do minör":"3♭ E♭ major / C minor","4♭ La♭ majör / Fa minör":"4♭ A♭ major / F minor","5♭ Re♭ majör / Si♭ minör":"5♭ D♭ major / B♭ minor","6♭ Sol♭ majör / Mi♭ minör":"6♭ G♭ major / E♭ minor","7♭ Do♭ majör / La♭ minör":"7♭ C♭ major / A♭ minor",", ses: ":", voice: ","Gitar":"Guitar","Bu işlem tüm katmanlardaki notaları silecektir.\\nDevam etmek istiyor musunuz?":"This will delete all notes in every layer.\\nDo you want to continue?","Yalnızca seçili katmanı temizle":"Clear only the selected layer","Tüm katmanlar temizlendi. Dokunarak yeniden başla.":"All layers cleared. Tap to start again.","Gitar sesi hazırlanıyor…":"Preparing guitar sound…","Hazırlanıyor…":"Preparing…"," · Bas gitar":" · Bass guitar","Ritim ızgarası":"Rhythm grid","Sekizlik (önerilen)":"Eighth notes (recommended)","Onaltılık (ayrıntılı)":"Sixteenth notes (detailed)","Ritim":"Rhythm","Serbest ritim (her nota seçili süreyle)":"Free rhythm (each note uses the selected duration)","Tempoya göre (metronomla)":"Follow tempo (with metronome)","Çalarak yazıldı: ${n} nota.":"Written by playing: ${n} notes.","Aletini mikrofona yakın çal. Notalar aktif katmana yazılır. Tek ses (melodi) algılanır. Serbest ritimde her nota seçili süreyle yazılır; tempo modunda bir ölçülük geri sayım olur.":"Play close to the microphone. Notes are written to the active layer. Single notes (melody) are detected. In free rhythm each note gets the selected duration; tempo mode has a one-bar count-in.","🎤 Çalarak yaz":"🎤 Play to write","🎤 Çalarak nota yaz":"🎤 Write notes by playing","Aktarım":"Transposition","Do (aktarma yok)":"C (no transposition)","Si♭ aleti (klarnet, trompet)":"B♭ instrument (clarinet, trumpet)","Mi♭ aleti (alto saksafon)":"E♭ instrument (alto sax)","Fa aleti (korno)":"F instrument (horn)","Oktav yukarı":"Octave up","Oktav aşağı":"Octave down","Kayıt sırasında da metronom çal (kulaklıkla)":"Keep the metronome on while recording (with headphones)","Kaydı başlat":"Start recording","Bitir ve yaz":"Finish and write","● Çal":"● Play","Dinleniyor…":"Listening…","Algılanan:":"Detected:","Yazılan nota: ${n}":"Notes captured: ${n}","Tempo 20–300 arası olmalı.":"Tempo must be between 20 and 300.","Mikrofon açılamadı.":"Could not open the microphone.","Çalarak yazmak için önce çalmayı durdur.":"Stop playback before recording.","Nota algılanmadı. Mikrofona daha yakın çal.":"No notes detected. Play closer to the microphone.","Çalarak yazıldı: ${n} nota, tempo ${b}.":"Written by playing: ${n} notes, tempo ${b}."," (${ntpCut} değişim atlandı)": " (${ntpCut} changes skipped)", " (seçili notadan itibaren).": " (from the selected note).", " Uzun bağlantı; bazı uygulamalar kesebilir.": " Long link; some apps may truncate it.", " dosyasını kaydet.": " file.", " düzenleniyor.": " is being edited.", " kaydedildi (zip içinde).": " saved (inside zip).", " kez çalınır.": " times.", " ms − tepki payı ": " ms − reaction allowance ", " ms. Ölçümler ": " ms. Measurements are ", " nota kopyalandı.": " notes copied.", " nota seçili.": " notes selected.", " nota yapıştırıldı.": " notes pasted.", " olay kırpıldı.": " events trimmed.", " yeni sekmede açıldı; oradan kaydedebilirsin.": " opened in a new tab; you can save it from there.", " · Döngü: ": " · Loop: ", " ölçüsünde; desteklenmiyor, ölçüler kayabilir.": " in this measure; not supported, measures may shift.", "). Tekrar işaretini (:‖) ayrıca ekle; 2. turda 1. bitiş atlanır.": "). Add the repeat sign (:‖) separately; the 1st ending is skipped on the 2nd pass.", "+10 sn": "+10 s", "+3 sn": "+3 s", ", B seçilmedi": ", B not set", ", kırpılan olay: ${cut}": ", trimmed events: ${cut}", ", tempo değişimi: ${ntp}": ", tempo changes: ${ntp}", ". bitiş eklendi (ölçü ": ". ending added (measure ", "1 nota": "1 note", "1. bitiş": "1st ending", "10 saniye geri": "Back 10 seconds", "10 saniye ileri": "Forward 10 seconds", "2 nota": "2 notes", "2. bitiş": "2nd ending", "20–300 arası bir değer gir.": "Enter a value between 20 and 300.", "3 nota": "3 notes", "3 saniye geri": "Back 3 seconds", "3 saniye ileri": "Forward 3 seconds", "4 nota": "4 notes", "5 nota": "5 notes", "6 nota": "6 notes", "7 nota": "7 notes", "8 nota": "8 notes", "A için ekranda bir nota olmalı.": "There must be a note on screen for A.", "A noktası ayarlandı.": "Point A set.", "A: ölçü ": "A: measure ", "Adsız parça": "Untitled piece", "Akor ekleme kapatıldı.": "Chord entry turned off.", "Akor ekleme: Açık": "Chord entry: On", "Akor en az bir notadan oluşmalı.": "A chord needs at least one note.", "Akor notası kaldırıldı.": "Chord note removed.", "Aktif porteyi ve nota görünümünü seç.": "Choose the active staff and note view.", "Anahtar: Sol": "Clef: Treble", "Atla ›": "Skip ›", "Aynı ana nota ekle": "Add note at same time", "Aynı ana nota eklemek için tek bir normal nota seç.": "Select a single regular note to add a note at the same time.", "Aynı anda çalacak nota eklendi.": "Simultaneous note added.", "Aç": "Open", "Açık": "On", "B için ekranda bir nota olmalı.": "There must be a note on screen for B.", "B noktası ayarlandı.": "Point B set.", "B, A’dan sonra olmalı.": "B must come after A.", "Bağ eklendi (": "Tie added (", "Bağ eklendi, ama sonraki nota aynı perdede değil; o yüzden çizilmiyor.": "Tie added, but the next note isn't the same pitch, so it isn't drawn.", "Bağ kaldırıldı.": "Tie removed.", "Bağ ⁀": "Tie ⁀", "Bağlantı hazır": "Link ready", "Bağlantı için önce nota ekle.": "Add notes first to make a link.", "Bağlantı kopyalandı": "Link copied", "Bağlantı oluşturulamadı: ": "Couldn't create link: ", "Bağlantıdaki parça okunamadı.": "Couldn't read the piece in the link.", "Bağlantıyı kopyala:": "Copy the link:", "Başla!": "Start!", "Başlamak için Oynat'a bas.": "Press Play to start.", "Başlat": "Start", "Beni takip et": "Follow me", "Bitiş parantezi kaldırıldı.": "Ending bracket removed.", "Bitişi kaldır": "Remove ending", "Bluetooth kulaklıkta ses geç gelir. 5 kez kısa bip çalacak; her birini duyduğun anda butona bas, önceden tahmin etme. Kulaklığı tak ve sessiz bir yerde dene.": "Sound arrives late on Bluetooth headphones. A short beep will play 5 times; press the button the moment you hear each one, without guessing ahead. Put your headphones on and try in a quiet place.", "Boyut": "Size", "Bu MIDI dosyası SMPTE zamanlamalı, desteklenmiyor.": "This MIDI file uses SMPTE timing, which isn't supported.", "Bu adla kayıtlı bir partisyon var. Üzerine yazılsın mı?": "A piece with this name already exists. Overwrite it?", "Bu işlem seçili katmandaki tüm notaları silecektir.\nDevam etmek istiyor musunuz?": "This will delete all notes in the selected layer.\nDo you want to continue?", "Bu katmanda gösterilecek nota bulunamadı.": "No notes to show in this layer.", "Bu partisyonu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.": "Are you sure you want to delete this piece? This can't be undone.", "Bu pencerede mikrofon API'si yok (güvenli bağlantı gerekir).": "The microphone API isn't available in this window (a secure connection is required).", "Bu tarayıcı .mxl açamıyor; MuseScore'da \"MusicXML (.musicxml)\" olarak kaydet.": "This browser can't open .mxl; in MuseScore, save as \"MusicXML (.musicxml)\".", "Bu tarayıcı ekranı açık tutmayı desteklemiyor.": "This browser doesn't support keeping the screen on.", "Büyük": "Large", "DUYUYORUM": "I HEAR IT", "Daha fazla ▾": "More ▾", "Devam et": "Continue", "Diyatonik alt": "Diatonic down", "Diyatonik üst": "Diatonic up", "Diğer düzenleme araçları": "More editing tools", "Do, Re, Mi tuşlarına bas. Notaya dokun: düzenle.": "Press the Do, Re, Mi keys. Tap a note to edit.", "Dokunduğun yere nota eklenir.": "A note is added where you tap.", "Dosya MIDI olarak okunamadı.": "The file couldn't be read as MIDI.", "Dosya içinde ": "In the file, ", "Dosyada nota bulunamadı.": "No notes found in the file.", "Duyulmadı; bu tur tekrarlanıyor.": "Didn't hear it; repeating this round.", "Döngü": "Loop", "Döngü açık.": "Loop on.", "Döngü başlangıcı A": "Loop start A", "Döngü için B noktasını da ayarla.": "Set point B for the loop too.", "Döngü kapalı.": "Loop off.", "Döngü sonu B": "Loop end B", "Dörtlük": "Quarter", "Dışa aktarmak için önce nota ekle.": "Add notes first to export.", "Ekran uyanık tutulamadı.": "Couldn't keep the screen awake.", "Ekranı açık tut": "Keep screen on", "Es bağlanamaz.": "Rests can't be tied.", "Evet": "Yes", "Fa (bas) anahtarı seçildi.": "Bass (F) clef selected.", "Flüt": "Flute", "Gecikme": "Delay", "Geri al": "Undo", "Geri alındı.": "Undone.", "Geri bildirim": "Feedback", "Geri sayım": "Countdown", "Geçerli nota portesi": "Current note staff", "Görüntü oluşturulamadı.": "Couldn't create the image.", "Gösterim": "Display", "Hayır": "No", "Hazır Parça 1": "Sample Piece 1", "Hazır Parça 2": "Sample Piece 2", "Hazır Parça 3": "Sample Piece 3", "Hazır ol; sesi duyar duymaz bas.": "Get ready; press as soon as you hear the sound.", "Hazır ses seviyeleri": "Volume presets", "Hazırlan...": "Get ready...", "Kaldır": "Remove", "Kapalı": "Off", "Kapat": "Close", "Kapat ✕": "Close ✕", "Katman ve görünüm": "Layer and view", "Katman: 1/5": "Layer: 1/5", "Katmanları, nota girişini ve çalma seçeneklerini düzenle.": "Edit layers, note entry and playback options.", "Kaydedilemedi: bu tarayıcıda kayıt kullanılamıyor.": "Couldn't save: saving isn't available in this browser.", "Kaydet": "Save", "Kayıtlı parça yok.": "No saved pieces.", "Kopyala": "Copy", "Kulaklık gecikmesi: ": "Headphone delay: ", "Kulaklık takman önerilir.": "Wearing headphones is recommended.", "Küçük": "Small", "MIDI dosyası indirildi: ": "MIDI file downloaded: ", "MIDI dosyası kaydedildi (zip içinde).": "MIDI file saved (inside zip).", "MIDI dosyası yeni sekmede açıldı; oradan kaydedebilirsin.": "MIDI file opened in a new tab; you can save it from there.", "MIDI dışa aktarılamadı.": "Couldn't export MIDI.", "MIDI indir": "Download MIDI", "MIDI içe aktar": "Import MIDI", "MIDI içinde nota bulunamadı.": "No notes found in the MIDI.", "MIDI yüklendi — ": "MIDI loaded — ", "Metronom": "Metronome", "Metronom BPM": "Metronome BPM", "Mikrofon açılamadı: ": "Couldn't open microphone: ", "Mikrofon başka bir uygulama tarafından kullanılıyor.": "The microphone is in use by another app.", "Mikrofon bulunamadı.": "No microphone found.", "Mikrofon izni yok. Sayfa HTTPS adresinden açılmalı; tarayıcıda ve Android ayarlarında mikrofon izni açık olmalı.": "No microphone permission. The page must be opened over HTTPS, and microphone access must be allowed in the browser and Android settings.", "MusicXML indir": "Download MusicXML", "MusicXML içe aktar": "Import MusicXML", "MusicXML içe aktarılamadı: ": "Couldn't import MusicXML: ", "MusicXML yüklendi — Katman 1: ": "MusicXML loaded — Layer 1: ", "Nota bemol/bekar/diyez olarak güncellendi.": "Note updated to flat/natural/sharp.", "Nota düzenleme": "Note editing", "Nota girişi": "Note entry", "Nota türünü ve süresini belirle.": "Set the note type and duration.", "Notaları isimlendir: ": "Name notes: ", "Notaları isimlendir: Kapalı": "Name notes: Off", "Notaya dokun: düzenle. Boşluğa dokun: ekle.": "Tap a note to edit. Tap empty space to add.", "Notayı aşağı taşı": "Move note down", "Notayı yukarı taşı": "Move note up", "Oktav alt": "Octave down", "Oktav farkı": "Octave shift", "Oktav üst": "Octave up", "Oktav ↑": "Octave ↑", "Oktav ↓": "Octave ↓", "Onaltılık": "Sixteenth", "Onaylamak için Evet’e bir kez daha bas.": "Press Yes once more to confirm.", "Orta": "Medium", "Oynat": "Play", "Oynatma modu": "Playback mode", "PDF oluşturulamadı.": "Couldn't create the PDF.", "PNG oluşturulamadı.": "Couldn't create the PNG.", "Partisyon ayarları": "Score settings", "Partisyon yazıcı ve prompter": "Score editor and prompter", "Partisyonu dinle, kontrol et ve kaydetmeye hazırla.": "Listen to the score, check it and get it ready to save.", "Parça adı": "Piece name", "Parça başlığı (isteğe bağlı)": "Piece title (optional)", "Besteci (isteğe bağlı)": "Composer (optional)", "Kayıt adı": "Save name", "Parça tamamlandı.": "Piece finished.", "Paylaşma menüsünden ": "In the share menu, save the ", "Paylaşma menüsünden MIDI dosyasını kaydet.": "Save the MIDI file from the share menu.", "Paylaşılan parça yüklendi.": "Shared piece loaded.", "Piyano": "Piano", "Porte + solfej": "Staff + solfège", "Porte nedir?": "What is Porte?", "Porte, oynatma modu": "Staff, playback mode", "Porte, partisyon yazıcı ve prompter": "Porte, score editor and prompter", "Porte, tarayıcıda çalışan ücretsiz bir nota yazma programı ve prompterdır. Porteye dokunarak ya da Solfej tuşlarıyla nota yazabilir, beş katmana kadar partisyonlar hazırlayabilir, tekrar, volta, bağ ve tempo değişimi ekleyebilirsin.": "Porte is a free note-writing program and prompter that runs in your browser. You can write notes by tapping the staff or using the solfège keys, build scores with up to five layers, and add repeats, endings, ties and tempo changes.", "Portede başka bir perdeye dokun veya Solfej modunda nota tuşlarına bas. Nota aynı ana eklenecek.": "Tap another pitch on the staff or press the note keys in Solfège mode. The note will be added at the same time.", "Porteye dokun ya da Solfej tuşlarına bas. Aynı anda birden fazla nota için bir notayı seçip “Aynı ana nota ekle”yi kullan.": "Tap the staff or press the Solfège keys. To add several notes at the same time, select a note and use “Add note at same time”.", "Ritim ve işaretler": "Rhythm and marks", "Saydam katman: Kapalı": "Ghost layer: Off", "Sembol": "Symbol", "Ses": "Sound", "Ses kaynağı": "Sound source", "Ses seviyesi (Katman 1)": "Volume (Layer 1)", "Sesi duyduğunda butona bas.": "Press the button when you hear the sound.", "Seçili katman": "Selected layer", "Seçili katman temizlendi. Dokunarak yeniden başla.": "Selected layer cleared. Tap to start again.", "Seçili nota ile aynı anda çalacak nota ekle": "Add a note that plays at the same time as the selected note", "Seçili notadan itibaren bu tempo kullanılır.": "This tempo is used from the selected note onward.", "Seçili notadan itibaren tempoyu değiştir": "Change the tempo from the selected note onward", "Seçili notayı sonraki aynı perdeli notaya bağla / bağı kaldır": "Tie the selected note to the next note of the same pitch / remove the tie", "Seçili ölçülerdeki bitiş parantezini kaldır": "Remove the ending bracket from the selected measures", "Seçili ölçülere 1. bitiş parantezi ekle": "Add a 1st ending bracket to the selected measures", "Seçili ölçülere 2. bitiş parantezi ekle": "Add a 2nd ending bracket to the selected measures", "Seçimde bitiş parantezi yok.": "No ending bracket in the selection.", "Seçimden sonra ekle": "Insert after selection", "Seçimden çal": "Play from selection", "Seçimi kapat": "Clear selection", "Sil": "Delete", "Sol anahtarı seçildi.": "Treble (G) clef selected.", "Solfej": "Solfège", "Sona ekle": "Add to end", "Sonraki notalar": "Next notes", "Sus": "Rest", "Süre +": "Duration +", "Süre −": "Duration −", "Süreyi kısalt": "Shorten duration", "Süreyi uzat": "Lengthen duration", "Sıkıştırılmış dosya okunamadı.": "Couldn't read the compressed file.", "Takip: Başlat'a bas, ilk notayı çal. ": "Follow: press Start, then play the first note. ", "Tam ekran": "Full screen", "Tam ekrandan çık": "Exit full screen", "Tamam": "OK", "Tekrar dene": "Try again", "Tekrar ekle": "Add repeat", "Tekrar ekle ↻": "Add repeat ↻", "Tekrar sayısı": "Repeat count", "Tekrar ×": "Repeat ×", "Tekrarlayıcı eklendi: bu bölüm ": "Repeat added: this section plays ", "Tekrarlayıcı kaldırıldı.": "Repeat removed.", "Tekrarı kaldır": "Remove repeat", "Tekrarı kaldırmak için bölümü seç.": "Select the section to remove the repeat.", "Temizle": "Clear", "Tempo değişimi": "Tempo change", "Tempo değişimi kaldırıldı.": "Tempo change removed.", "Tempo değişimi: ♩=": "Tempo change: ♩=", "Tempoyu 5 artır": "Increase tempo by 5", "Tempoyu 5 azalt": "Decrease tempo by 5", "Tepki payı": "Reaction allowance", "Toplu seçim": "Multi-select", "Toplu seçim kapandı; yalnızca son nota seçili.": "Multi-select off; only the last note is selected.", "Toplu: Kapalı": "Multi: Off", "Tüm katmanlar": "All layers", "Tüm katmanlar temizlendi.": "All layers cleared.", "Tüm katmanları temizle": "Clear all layers", "Tümünü seç": "Select all", "Vazgeç": "Cancel", "XML okunamadı.": "Couldn't read the XML.", "Yalnızca \"partwise\" MusicXML destekleniyor.": "Only \"partwise\" MusicXML is supported.", "Yapıştır": "Paste", "Yazdığın notayı flüt ya da piyano sesiyle dinleyebilir, metronomla çalışabilir, prompter modunda partisyonu çalarken takip edebilirsin. Bluetooth kulaklık için gecikme ölçümü bulunur. MIDI ve MusicXML içe/dışa aktarma, PNG ve PDF çıktı desteklenir; internet bağlantısı olmadan yazdığın notalar tarayıcında saklanır.": "You can listen to your notes with flute or piano sound, practice with the metronome, and follow the score as it plays in prompter mode. A delay measurement is available for Bluetooth headphones. MIDI and MusicXML import/export and PNG and PDF output are supported; the notes you write are stored in your browser, even without an internet connection.", "Yazı": "Text", "Yeni notalar kesikli çizgiye eklenir.": "New notes are added at the dashed line.", "dağınık, tekrar denemen önerilir": "scattered, trying again is recommended", "kapalı": "off", "sn": "s", "tutarlı": "consistent", "ÇALIŞMA ALANI": "WORKSPACE", "Çal": "Play", "Çalma kontrolleri": "Playback controls", "Çalma ve tempo": "Playback and tempo", "Çok büyük": "Extra large", "Çok erken! Sesi bekle, duyunca bas.": "Too early! Wait for the sound, then press.", "Çok uzun: ": "Too long: ", "Çık ✕": "Exit ✕", "Ölçü": "Measure", "Ölçü, artikülasyon ve tekrar seçenekleri.": "Measure, articulation and repeat options.", "Ölçü: ": "Measure: ", "Önce bitiş parantezi altına alınacak ölçüleri seç.": "First select the measures to put under an ending bracket.", "Önce hangi notanın arkasına ekleneceğini seç.": "First select which note to add after.", "Önce kaldırılacak bitişin ölçüsünü seç.": "First select the measure of the ending to remove.", "Önce kopyala.": "Copy first.", "Önce kopyalanacak notaları seç.": "First select the notes to copy.", "Önce nota ekle.": "Add notes first.", "Önce nota seç.": "Select a note first.", "Önce tek bir normal nota seç.": "First select a single regular note.", "Önce tekrarlanacak ölçüleri seç.": "First select the measures to repeat.", "Önce temponun değişeceği notayı seç.": "First select the note where the tempo changes.", "Önizleme": "Preview", "ölçü ": "measure ", "İkilik": "Half", "İleri al": "Redo", "İleri alındı.": "Redone.", "İndirme iptal edildi.": "Download canceled.", "İptal": "Cancel", "Şu anki nota": "Current note", "” açıldı.": "” opened.", "↺ Baştan": "↺ Restart", "−10 sn": "−10 s", "−3 sn": "−3 s", "▶ Baştan": "▶ Restart", "▶ Oynat": "▶ Play", "▶ Çal": "▶ Play", "🎤 Mikrofon": "🎤 Microphone", "🎧 Kulaklık modu": "🎧 Headphone mode", "🔗 Bağlantı": "🔗 Link", " (fark ": " (spread ", " (ilk nota)": " (first note)", " eklendi.": " added.", " indirildi.": " downloaded.", " ms = tahmini gecikme ": " ms = estimated delay ", " nota).": " notes).", " yok.": " not available.", " · Bas piyano": " · Bass piano", ", Katman 2: ": ", Layer 2: ", ", atlanan nota: ": ", skipped notes: ", "1 olay · ": "1 event · ", "2. oktav": "Octave 2", "3. oktav": "Octave 3", "4. oktav": "Octave 4", "5. oktav": "Octave 5", "Anahtar: ": "Clef: ", "Bir daha.": "Once more.", "Birlik": "Whole", "Bu katmanda nota yok.": "No notes in this layer.", "Daha fazla": "More", "Dosya ": "File ", "Durdur": "Stop", "Es eklendi.": "Rest added.", "Evet (": "Yes (", "Fa (bas": "Bass (F", "Geri bildirim: Oynat'a bas. ": "Feedback: press Play. ", "Katman ": "Layer ", "Katman": "Layer", "Katman: ": "Layer: ", "Nota": "Note", "Nota ": "Note ", "Notalar sona eklenecek.": "Notes will be added at the end.", "Ortalama: ": "Average: ", "Saydam katman: ": "Ghost layer: ", "Sekizlik": "Eighth", "Ses seviyesi (Katman ": "Volume (Layer ", "Toplu: ": "Multi: ", "beni takip et": "follow me", "” kaydedildi.": "” saved.", "▶ Devam": "▶ Resume", "Porte – Ücretsiz Online Nota Yazma ve Partisyon Programı": "Porte – Free Online Music Notation and Score Editor", "Porte, ücretsiz online nota editörü ve prompter. Telefonda ya da bilgisayarda nota yaz, flüt ve piyano sesiyle çal, MIDI/MusicXML aktar, PDF al.": "Porte is a free online notation editor and prompter. Write notes on your phone or computer, play them with flute and piano sounds, import MIDI/MusicXML, export PDF."};
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),B='\\p{L}\\p{N}',R=[],E=new Map();
 Object.keys(D).sort((a,b)=>b.length-a.length).forEach(k=>{
  const v=D[k];
