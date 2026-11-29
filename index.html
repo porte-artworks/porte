@@ -71,7 +71,7 @@ input[type=number],input[type=text]{font:inherit;background:var(--card);color:va
 .dbtn{display:flex;gap:10px;margin-top:14px}.dbtn button{flex:1;min-height:48px}
 .clear-option{display:flex;align-items:flex-start;gap:9px;margin:12px 0 4px;font-size:14px;color:var(--ink);cursor:pointer}.clear-option input{margin:3px 0 0;accent-color:var(--accent);width:17px;height:17px;flex:0 0 auto}
 #pm{position:fixed;inset:0;z-index:50;background:var(--paper)}
-#pw{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:64px 8px 104px}
+#pw{position:absolute;inset:0;overflow-anchor:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:64px 8px 104px}
 #psv{width:100%;height:auto;min-width:0;max-width:100%;flex:none;margin:auto;cursor:default}
 #pm .bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 10px calc(14px + env(safe-area-inset-bottom,0px))}
 #pmb button{flex:1;max-width:84px;min-height:52px;padding:8px 2px;font-size:14px;font-weight:600}
@@ -541,17 +541,32 @@ function layout(){const MBv=MB();let m=0,b=0;const o=ev.map(e=>{if(b+e.u>MBv+1e-
   if(rsB||reB){const T1=rsB?f0.g:X1,TL=reB?MW-l0.g:XL;
    a.forEach(p=>{const X=14+p.dx;p.dx=(full?(XL-X1>1e-6?T1+(X-X1)*(TL-T1)/(XL-X1):(rsB&&reB?(T1+TL)/2:rsB?T1:TL)):X+(T1-X1))-14})}});
  return{o,n:Math.max(m+1,1)}}
-let noteG=[],ghostG=[];
-function paintHot(){
- noteG.forEach((g,i)=>g.classList.toggle('hot',i===hot));
- ghostG.forEach((g,i)=>g.classList.toggle('ghot',i===hotG));
+let noteG=[],ghostG=[],lastHot=null,lastGh=null;
+// Oynatma modu sanal çizim: yalnızca ekrandaki (+ tampon) porteler çizilir; viewBox tam yükseklikte kalır, kaydırma çubuğu sabit
+let vs0=0,vs1=1e9,pmS=1,pwRaf=0;const PBUF=2,inW=s=>!pmOn||(s>=vs0&&s<vs1);
+const psvOff=()=>{const w=$('pw'),a=psv.getBoundingClientRect(),b=w.getBoundingClientRect();return{t:a.top-b.top+w.scrollTop,l:a.left-b.left+w.scrollLeft}}; // SVG'de offsetTop/Left her tarayıcıda yok
+function pmVis(S){
+ const w=$('pw'),k=psv.clientWidth/W;
+ if(!k||!w.clientHeight)return[0,Math.min(S-1,6)];
+ const yt=(w.scrollTop-psvOff().t)/k,yb=(w.scrollTop+w.clientHeight-psvOff().t)/k;
+ let a=Math.max(0,Math.floor((yt-TOP-110)/SYSH)+1),b=Math.ceil((yb-TOP+45)/SYSH)-1;
+ a=Math.min(a,S-1);b=Math.max(a,Math.min(S-1,b));return[a,b]}
+function pmCheck(){if(!pmOn)return;const[a,b]=pmVis(pmS);if((a<vs0+1&&vs0>0)||(b>vs1-2&&vs1<pmS))render()}
+function pmScroll(){if(!pmOn||pwRaf)return;pwRaf=requestAnimationFrame(()=>{pwRaf=0;pmCheck()})}
+function paintHot(){ // yalnızca önceki ve yeni notayı günceller
+ const a=hot>=0?noteG[hot]||null:null;
+ if(a!==lastHot){if(lastHot)lastHot.classList.remove('hot');if(a)a.classList.add('hot');lastHot=a}
+ const b=hotG>=0?ghostG[hotG]||null:null;
+ if(b!==lastGh){if(lastGh)lastGh.classList.remove('ghot');if(b)b.classList.add('ghot');lastGh=b}
 }
 function render(){
  const{o,n}=layout();let S=Math.ceil(n/PER);
  if(ghostOn){const old=ev;ev=layers[1-L].ev;const n2=layout().n;ev=old;S=Math.max(S,Math.ceil(n2/PER))}
  pos=[];noteG=[];ghostG=[];
+ pmS=S;if(pmOn){const[a,b]=pmVis(S);vs0=Math.max(0,a-PBUF);vs1=Math.min(S,b+PBUF+1)}else{vs0=0;vs1=1e9}
  svg.setAttribute('viewBox',`0 0 ${W} ${TOP+(S-1)*SYSH+SP*4+50}`);svg.innerHTML='';
  for(let s=0;s<S;s++){
+  if(!inW(s))continue;
   const y0=TOP+s*SYSH;
   for(let i=0;i<5;i++)el('line',{x1:10,x2:W-12,y1:y0+i*SP,y2:y0+i*SP,class:'stf','stroke-width':1});
   for(let k=0;k<=PER;k++){const last=k===PER;el('line',{x1:LM+k*MW-(last?1:0),x2:LM+k*MW-(last?1:0),y1:y0,y2:y0+4*SP,class:'stf','stroke-width':last?2.5:1})}
@@ -560,20 +575,21 @@ function render(){
   if(s===0){[String(TS[0]),String(TS[1])].forEach((t,i)=>{const x=el('text',{x:44,y:y0+SP*(i?3.9:1.9),'font-size':17,'font-weight':700,class:'ink','text-anchor':'middle'});x.textContent=t})}
  }
  const vsp=[];o.forEach((p,i)=>{if(+p.e.vs>0){let j=i;while(j<o.length&&!o[j].e.ve)j++;vsp.push({n:+p.e.vs,ms:p.m,me:j<o.length?o[j].m:p.m,cl:j<o.length})}});
- vsp.forEach(v=>{const s0=Math.floor(v.ms/PER),s1=Math.floor(v.me/PER);for(let sy=s0;sy<=s1;sy++){
+ vsp.forEach(v=>{const s0=Math.floor(v.ms/PER),s1=Math.floor(v.me/PER);for(let sy=s0;sy<=s1;sy++){if(!inW(sy))continue;
   const a=sy===s0?v.ms:sy*PER,b=sy===s1?v.me:sy*PER+PER-1,y0=TOP+sy*SYSH,x1=LM+(a%PER)*MW+2,x2=LM+(b%PER+1)*MW-2,yt=y0-30;
   let d='M'+x1+' '+(sy===s0?y0-18:yt)+'L'+x1+' '+yt+'L'+x2+' '+yt;if(sy===s1&&v.cl)d+='L'+x2+' '+(y0-18);
   el('path',{d,class:'stroke','stroke-width':1.2});
   if(sy===s0){const t=el('text',{x:x1+4,y:y0-20,'font-size':11,'font-weight':700,class:'ink'});t.textContent=v.n+'.'}}});
- o.forEach(p=>{if(p.e.tp){const y0=TOP+Math.floor(p.m/PER)*SYSH,t=el('text',{x:LM+(p.m%PER)*MW+8+p.dx,y:y0-(vsp.some(v=>p.m>=v.ms&&p.m<=v.me)?34:20),'font-size':11,'font-weight':700,class:'ink'});t.textContent='\u2669='+p.e.tp}});
+ o.forEach(p=>{if(p.e.tp&&inW(Math.floor(p.m/PER))){const y0=TOP+Math.floor(p.m/PER)*SYSH,t=el('text',{x:LM+(p.m%PER)*MW+8+p.dx,y:y0-(vsp.some(v=>p.m>=v.ms&&p.m<=v.me)?34:20),'font-size':11,'font-weight':700,class:'ink'});t.textContent='\u2669='+p.e.tp}});
  if(ghostOn)drawGhost();
  const BP=beamPlan(o);
  o.forEach((p,i)=>{
   const e=p.e,s=Math.floor(p.m/PER),y0=TOP+s*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
+  pos[i]={x,m:p.m};if(!inW(s))return;
   const sl=!pmOn&&sel.has(i);
   if(sl)el('rect',{x:x-13,y:y0-30,width:26,height:SP*4+60,rx:6,style:'fill:var(--accent);fill-opacity:.14'});
   const g=el('g',{class:(i===hot?'hot ':'')+(sl?'sel':'')});
-  pos[i]={x,m:p.m};noteG[i]=g;
+  noteG[i]=g;
   if(e.r){restShape(g,x,y0,e.u);return}
   const st=e.d-base(),cy=y0+4*SP-st*SP/2,fill=e.u<2,ps=pitches(e).slice().sort((a,b)=>a.d-b.d);
   ps.forEach((n,j)=>{
@@ -598,12 +614,13 @@ function render(){
    const tp=tiedP(ea,i);if(!tp.length)return;
    const q=o[i+1],s1=Math.floor(p.m/PER),s2=Math.floor(q.m/PER),y1=TOP+s1*SYSH,y2=TOP+s2*SYSH,
     x1=LM+(p.m%PER)*MW+14+p.dx+7,x2=LM+(q.m%PER)*MW+14+q.dx-7,up=BP[i]?BP[i].up:p.e.d-base()<4,d=up?1:-1,g=noteG[i];
-   tp.forEach(n=>{
+   if(!inW(s1)&&!inW(s2))return;tp.forEach(n=>{
     const t=n.d-base(),a=y1+4*SP-t*SP/2+d*5,b=y2+4*SP-t*SP/2+d*5,
      arc=(xa,xb,y)=>el('path',{d:`M${xa} ${y}Q${(xa+xb)/2} ${y+d*10} ${xb} ${y}`,class:'stroke','stroke-width':1.5,'stroke-linecap':'round'},g);
     if(s1===s2)arc(x1,x2,a);else{arc(x1,LM+PER*MW-6,a);arc(LM+6,x2,b)}})})}
  o.forEach((p,i)=>{
   const e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,bl=LM+(p.m%PER)*MW,x=bl+14+p.dx;
+  if(!inW(Math.floor(p.m/PER)))return;
   if(e.rs)repMark(p.b===0?bl:x-p.g,y0,1);
   if(e.re){const nx=o[i+1],last=p.b+e.u>=4-1e-9,bx=last?bl+MW:Math.min(x+p.g,nx&&nx.m===p.m?(x+LM+(nx.m%PER)*MW+14+nx.dx)/2:1e9);repMark(bx,y0,-1);
    const t=el('text',{x:bx-4,y:y0-8,'font-size':12,'font-weight':700,class:'ink','text-anchor':'end'});t.textContent='×'+e.re}
@@ -611,6 +628,7 @@ function render(){
  if(cur!=null&&!pmOn){if(cur>ev.length)cur=ev.length;let cx=LM+8,cy=TOP;if(cur>0&&pos[cur-1]){cx=pos[cur-1].x+16;cy=TOP+Math.floor(pos[cur-1].m/PER)*SYSH}
   el('line',{x1:cx,x2:cx,y1:cy-28,y2:cy+SP*4+28,style:'stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3'})}
  $('endb').hidden=cur==null;
+ lastHot=hot>=0?noteG[hot]||null:null;lastGh=hotG>=0?ghostG[hotG]||null:null;
  updateEditUI();
 }
 function qRestD(x,y,k=1){const P=(a,b)=>`${(x+a*k).toFixed(2)} ${(y+b*k).toFixed(2)}`;
@@ -862,7 +880,7 @@ function drawGhost(){
  const gl=layers[1-L],old=ev;ev=gl.ev;const{o}=layout();ev=old;
  const bs=gl.clef==='F'?-10:2,G=el('g',{class:'gh',style:'opacity:.38;pointer-events:none'});
  o.forEach((p,i)=>{
-  const g=ghostG[i]=el('g',{class:i===hotG?'ghot':''},G),e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
+  if(!inW(Math.floor(p.m/PER)))return;const g=ghostG[i]=el('g',{class:i===hotG?'ghot':''},G),e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
   if(e.r){el('rect',{x:x-4,y:y0+2*SP-3,width:8,height:5,class:'ink'},g);return}
   const fill=e.u<=1,ps=pitches(e).slice().sort((a,b)=>a.d-b.d);
   ps.forEach((n,j)=>{
@@ -1647,10 +1665,11 @@ function endPlay(){stopPlay();pPos=0;if(pmOn){hotAt(0);ctl(true)}}
 function hotAt(p){hot=-1;hotG=-1;layers.forEach((l,k)=>{const x=timeline(l.ev).find(x=>p>=x.t-1e-9&&p<x.t+x.e.u-1e-9);if(x){if(k===L)hot=x.i;else hotG=x.i}});render();follow()}
 function follow(){
  if(!pmOn||hot<0||!pos[hot])return;
- const w=$('pw'),k=psv.clientWidth/W,p=pos[hot],nx=psv.offsetLeft+p.x*k,ty=psv.offsetTop+(TOP+Math.floor(p.m/PER)*SYSH-40)*k,by=ty+(SP*4+90)*k,o={behavior:'smooth'};
+ const w=$('pw'),k=psv.clientWidth/W,p=pos[hot],nx=psvOff().l+p.x*k,ty=psvOff().t+(TOP+Math.floor(p.m/PER)*SYSH-40)*k,by=ty+(SP*4+90)*k,o={behavior:'smooth'};
  if(nx<w.scrollLeft+.15*w.clientWidth||nx>w.scrollLeft+.7*w.clientWidth)o.left=Math.max(0,nx-.3*w.clientWidth);
  if(ty<w.scrollTop+60||by>w.scrollTop+w.clientHeight-110)o.top=Math.max(0,ty-70);
- if(o.left!=null||o.top!=null)w.scrollTo(o);
+ if(o.top!=null&&Math.abs(o.top-w.scrollTop)>w.clientHeight)o.behavior='auto';
+ if(o.left!=null||o.top!=null){w.scrollTo(o);if(o.behavior==='auto')pmCheck()}
 }
 function pmIco(){const b=$('pmp');if(b){b.textContent=playing?'❚❚':'▶';b.setAttribute('aria-label',playing?'Durdur':'Oynat')}}
 function ctl(on){$('pm').classList.toggle('hc',!on);clearTimeout(ctlT);if(on&&playing)ctlT=setTimeout(()=>ctl(false),4000)}
@@ -1674,6 +1693,7 @@ async function pmSeek(s){
  if(was&&np<t-1e-6)await play(null,np);else hotAt(np);
  ctl(true);
 }
+$('pw').addEventListener('scroll',pmScroll,{passive:true});
 let rq=0;function reqRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render();follow()})}
 let dlgYes=null,dlgNeed=1,dlgN=0,dlgT=0;
 function ask(q,yes,need,name){$('dq').textContent=q;$('dn').textContent=name?'“'+name+'”':'';$('dh').textContent='';$('clearOpt').hidden=true;$('clearAllLayers').checked=false;$('dyes').textContent='Evet';dlgYes=yes;dlgNeed=need||1;dlgN=0;dlgT=0;$('dlg').hidden=false;$('dno').focus()}
