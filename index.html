@@ -460,7 +460,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </div>
 <script>
 let TS=[4,4];const TSL=[[2,2],[2,4],[3,4],[4,4],[5,4],[3,8],[5,8],[6,8],[7,8],[9,8],[12,8]],MB=()=>TS[0]*4/TS[1],tsOk=t=>Array.isArray(t)&&TSL.some(x=>x[0]===+t[0]&&x[1]===+t[1]),tsTxt=t=>t[0]+'/'+t[1];
-const SP=10,MW=190,PER=4,LM=58,W=LM+MW*PER+12,SYSH=130,TOP=60;
+const SP=10,MW=190,PER=4,LM=58,W=LM+MW*PER+12,TOP=60;let SYSH=130;
 const NAMES=['Do','Re','Mi','Fa','Sol','La','Si'],SEMI=[0,2,4,5,7,9,11];
 const DURS=[['Birlik',4],['İkilik',2],['Dörtlük',1],['Sekizlik',.5],['Onaltılık',.25]];
 const dfN=(d,u,a)=>({d,a:a||0,u}),dfR=u=>({r:1,u,d:0,a:0});
@@ -543,15 +543,16 @@ function layout(){const MBv=MB();let m=0,b=0;const o=ev.map(e=>{if(b+e.u>MBv+1e-
  return{o,n:Math.max(m+1,1)}}
 let noteG=[],ghostG=[],lastHot=null,lastGh=null;
 // Oynatma modu sanal çizim: yalnızca ekrandaki (+ tampon) porteler çizilir; viewBox tam yükseklikte kalır, kaydırma çubuğu sabit
-let vs0=0,vs1=1e9,pmS=1,pwRaf=0;const PWIN=8,inW=s=>!pmOn||(s>=vs0&&s<vs1);
-let poC=null;const psvOff=()=>poC||(poC=(()=>{const w=$('pw'),a=psv.getBoundingClientRect(),b=w.getBoundingClientRect();return{t:a.top-b.top+w.scrollTop,l:a.left-b.left+w.scrollLeft,k:psv.clientWidth/W}})());const pmPad=()=>{const w=$('pw');w.style.paddingBottom=Math.max(104,w.clientHeight-120)+'px'};addEventListener('resize',()=>{poC=null;if(pmOn)pmPad()}); // SVG'de offsetTop/Left her tarayıcıda yok
+let vs0=0,vs1=1e9,pmS=1,pwRaf=0;const PFIT=8,PWIN=9,inW=s=>!pmOn||(s>=vs0&&s<vs1);
+let poC=null;const psvOff=()=>poC||(poC=(()=>{const w=$('pw'),a=psv.getBoundingClientRect(),b=w.getBoundingClientRect();return{t:a.top-b.top+w.scrollTop,l:a.left-b.left+w.scrollLeft,k:psv.clientWidth/W}})());const pmPad=()=>{const w=$('pw');w.style.paddingBottom=Math.max(104,w.clientHeight-120)+'px'};function pmFit(){const w=$('pw'),k=(w.clientWidth-16)/W;if(!(k>0))return;SYSH=Math.max(130,Math.min(260,((w.clientHeight-164)/k-TOP-98)/(PFIT-1)));poC=null}
+addEventListener('resize',()=>{poC=null;if(pmOn){pmPad();pmFit();render()}}); // SVG'de offsetTop/Left her tarayıcıda yok
 function pmVis(S){
  const w=$('pw'),k=psvOff().k;
  if(!k||!w.clientHeight)return[0,Math.min(S-1,6)];
  const yt=(w.scrollTop-psvOff().t)/k,yb=(w.scrollTop+w.clientHeight-psvOff().t)/k;
- let a=Math.max(0,Math.floor((yt-TOP-110)/SYSH)+1),b=Math.ceil((yb-TOP+45)/SYSH)-1;
+ let a=Math.max(0,Math.ceil((yt+30/k-TOP)/SYSH)),b=Math.ceil((yb-TOP+45)/SYSH)-1;
  a=Math.min(a,S-1);b=Math.max(a,Math.min(S-1,b));return[a,b]}
-function pmCheck(){if(!pmOn)return;const a=pmVis(pmS)[0];if((a<vs0+1&&vs0>0)||(a>vs0+1&&vs1<pmS))render()}
+function pmCheck(){if(!pmOn)return;const a=pmVis(pmS)[0];if(a<vs0||(a>vs0&&vs1<pmS))render()}
 function pmScroll(){if(!pmOn||pwRaf)return;pwRaf=requestAnimationFrame(()=>{pwRaf=0;pmCheck()})}
 function paintHot(){ // yalnızca önceki ve yeni notayı günceller
  const a=hot>=0?noteG[hot]||null:null;
@@ -564,7 +565,7 @@ function render(){
  if(ghostOn){const old=ev;ev=layers[1-L].ev;const n2=layout().n;ev=old;S=Math.max(S,Math.ceil(n2/PER))}
  pos=[];noteG=[];ghostG=[];
  svg.setAttribute('viewBox',`0 0 ${W} ${TOP+(S-1)*SYSH+SP*4+50}`);svg.innerHTML='';poC=null;
- pmS=S;if(pmOn){const a=pmVis(S)[0];vs0=Math.max(0,Math.min(a-1,S-PWIN));vs1=Math.min(S,vs0+PWIN)}else{vs0=0;vs1=1e9}
+ pmS=S;if(pmOn){const a=pmVis(S)[0];vs0=Math.max(0,Math.min(a,S-PWIN));vs1=Math.min(S,vs0+PWIN)}else{vs0=0;vs1=1e9}
  for(let s=0;s<S;s++){
   if(!inW(s))continue;
   const y0=TOP+s*SYSH;
@@ -617,7 +618,7 @@ function render(){
    if(!inW(s1)&&!inW(s2))return;tp.forEach(n=>{
     const t=n.d-base(),a=y1+4*SP-t*SP/2+d*5,b=y2+4*SP-t*SP/2+d*5,
      arc=(xa,xb,y)=>el('path',{d:`M${xa} ${y}Q${(xa+xb)/2} ${y+d*10} ${xb} ${y}`,class:'stroke','stroke-width':1.5,'stroke-linecap':'round'},g);
-    if(s1===s2)arc(x1,x2,a);else{arc(x1,LM+PER*MW-6,a);arc(LM+6,x2,b)}})})}
+    if(s1===s2)arc(x1,x2,a);else{if(inW(s1))arc(x1,LM+PER*MW-6,a);if(inW(s2))arc(LM+6,x2,b)}})})}
  o.forEach((p,i)=>{
   const e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,bl=LM+(p.m%PER)*MW,x=bl+14+p.dx;
   if(!inW(Math.floor(p.m/PER)))return;
@@ -1667,7 +1668,7 @@ function follow(){
  if(!pmOn||hot<0||!pos[hot])return;
  const w=$('pw'),k=psvOff().k,p=pos[hot],nx=psvOff().l+p.x*k,ty=psvOff().t+(TOP+Math.floor(p.m/PER)*SYSH-40)*k,by=ty+(SP*4+90)*k,o={behavior:'smooth'};
  if(nx<w.scrollLeft+.15*w.clientWidth||nx>w.scrollLeft+.7*w.clientWidth)o.left=Math.max(0,nx-.3*w.clientWidth);
- const sH=Math.floor(p.m/PER);if(ty<w.scrollTop+60||by>w.scrollTop+w.clientHeight-110||sH<vs0||(sH>=vs1-2&&vs1<pmS))o.top=Math.max(0,ty-70);
+ const sH=Math.floor(p.m/PER);if(ty<w.scrollTop+60||by>w.scrollTop+w.clientHeight-110||sH<vs0||(sH>=vs0+PFIT-2&&vs1<pmS))o.top=Math.max(0,ty-70);
  if(o.top!=null&&Math.abs(o.top-w.scrollTop)>w.clientHeight)o.behavior='auto';
  if(o.left!=null||o.top!=null){w.scrollTo(o);if(o.behavior==='auto')pmCheck()}
 }
@@ -1677,10 +1678,10 @@ function enterPM(){
  if(playing)stopPlay();commit();
  if(!layers.some(l=>l.ev.length)){$('st').textContent='Önce nota ekle.';return}
  const ids=selIdx(),f=ids.length?timeline(ev).find(x=>x.i===ids[0]):null;pPos=f?f.t:0;
- pmOn=true;svg=psv;$('pm').hidden=false;document.body.style.overflow='hidden';pmIco();pmPad();
+ pmOn=true;svg=psv;$('pm').hidden=false;document.body.style.overflow='hidden';pmIco();pmPad();pmFit();
  $('pw').scrollTo(0,0);hotAt(pPos);ctl(true);
 }
-function exitPM(){if(playing)stopPlay();clearTimeout(ctlT);pmOn=false;svg=msv;$('pm').hidden=true;$('pw').style.paddingBottom='';document.body.style.overflow='';hot=-1;hotG=-1;render()}
+function exitPM(){if(playing)stopPlay();clearTimeout(ctlT);pmOn=false;svg=msv;$('pm').hidden=true;$('pw').style.paddingBottom='';SYSH=130;document.body.style.overflow='';hot=-1;hotG=-1;render()}
 async function pmToggle(){
  if(playing){pPos=curPos();stopPlay();hotAt(pPos);ctl(true);return}
  if(pPos>=totB()-1e-6)pPos=0;
