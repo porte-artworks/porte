@@ -543,7 +543,8 @@ function layout(){const MBv=MB();let m=0,b=0;const o=ev.map(e=>{if(b+e.u>MBv+1e-
  return{o,n:Math.max(m+1,1)}}
 let noteG=[],ghostG=[],lastHot=null,lastGh=null;
 // Oynatma modu sanal çizim: yalnızca ekrandaki (+ tampon) porteler çizilir; viewBox tam yükseklikte kalır, kaydırma çubuğu sabit
-let vs0=0,vs1=1e9,pmS=1,pwRaf=0;const PFIT=8,PWIN=9,inW=s=>!pmOn||(s>=vs0&&s<vs1);
+let vs0=0,vs1=1e9,pmS=1,pwRaf=0,ec0=0,ec1=99,cullE=false,cullOff=0,edRaf=0;
+const PFIT=8,PWIN=9,inW=s=>(!pmOn&&!cullE)||(s>=vs0&&s<vs1),inC=c=>pmOn||!cullE||(c>=ec0&&c<=ec1),inM=m=>inW(Math.floor(m/PER))&&inC(m%PER);
 let poC=null;const psvOff=()=>poC||(poC=(()=>{const w=$('pw'),a=psv.getBoundingClientRect(),b=w.getBoundingClientRect();return{t:a.top-b.top+w.scrollTop,l:a.left-b.left+w.scrollLeft,k:psv.clientWidth/W}})());const pmPad=()=>{const w=$('pw');w.style.paddingBottom=Math.max(104,w.clientHeight-120)+'px'};function pmFit(){const w=$('pw'),k=(w.clientWidth-16)/W;if(!(k>0))return;SYSH=Math.max(130,Math.min(260,((w.clientHeight-164)/k-TOP-98)/(PFIT-1)));poC=null}
 addEventListener('resize',()=>{poC=null;if(pmOn){pmPad();pmFit();render()}}); // SVG'de offsetTop/Left her tarayıcıda yok
 function pmVis(S){
@@ -552,6 +553,18 @@ function pmVis(S){
  const yt=(w.scrollTop-psvOff().t)/k,yb=(w.scrollTop+w.clientHeight-psvOff().t)/k;
  let a=Math.max(0,Math.ceil((yt+30/k-TOP)/SYSH)),b=Math.ceil((yb-TOP+45)/SYSH)-1;
  a=Math.min(a,S-1);b=Math.max(a,Math.min(S-1,b));return[a,b]}
+function edGeo(S){ // editör: sayfada görünen sistem ve sütun aralığı (viewBox birimiyle)
+ if(pmOn)return null;
+ const r=msv.getBoundingClientRect(),cr=msv.parentElement.getBoundingClientRect();
+ if(!r.width||!r.height)return null;
+ const k=r.width/W,yt=-r.top/k,yb=(innerHeight-r.top)/k,xl=(Math.max(cr.left,0)-r.left)/k,xr=(Math.min(cr.right,innerWidth)-r.left)/k;
+ let a=Math.floor((yt-TOP-110)/SYSH)+1,b=Math.ceil((yb-TOP+45)/SYSH)-1;
+ a=Math.max(0,Math.min(a,S-1));b=Math.max(a,Math.min(S-1,b));
+ let c0=Math.max(0,Math.floor((xl-LM)/MW)),c1=Math.min(PER-1,Math.floor((xr-LM)/MW));
+ if(c1<c0){c0=0;c1=PER-1}
+ return{a,b,c0,c1}}
+function edCheck(){if(pmOn)return;const g=edGeo(pmS);if(!g)return;if(!cullE||g.a<vs0||g.b>=vs1||g.c0<ec0||g.c1>ec1)render()}
+function edScroll(){if(pmOn||edRaf)return;edRaf=requestAnimationFrame(()=>{edRaf=0;edCheck()})}
 function pmCheck(){if(!pmOn)return;const a=pmVis(pmS)[0];if(a<vs0||(a>vs0&&vs1<pmS))render()}
 function pmScroll(){if(!pmOn||pwRaf)return;pwRaf=requestAnimationFrame(()=>{pwRaf=0;pmCheck()})}
 function paintHot(){ // yalnızca önceki ve yeni notayı günceller
@@ -565,7 +578,7 @@ function render(){
  if(ghostOn){const old=ev;ev=layers[1-L].ev;const n2=layout().n;ev=old;S=Math.max(S,Math.ceil(n2/PER))}
  pos=[];noteG=[];ghostG=[];
  svg.setAttribute('viewBox',`0 0 ${W} ${TOP+(S-1)*SYSH+SP*4+50}`);svg.innerHTML='';poC=null;
- pmS=S;if(pmOn){const a=pmVis(S)[0];vs0=Math.max(0,Math.min(a,S-PWIN));vs1=Math.min(S,vs0+PWIN)}else{vs0=0;vs1=1e9}
+ pmS=S;if(pmOn){const a=pmVis(S)[0];vs0=Math.max(0,Math.min(a,S-PWIN));vs1=Math.min(S,vs0+PWIN)}else{cullE=false;const g=cullOff?null:edGeo(S);if(g){cullE=true;vs0=Math.max(0,g.a-1);vs1=Math.min(S,g.b+2);ec0=Math.max(0,g.c0-1);ec1=Math.min(PER-1,g.c1+1)}else{vs0=0;vs1=1e9}}
  for(let s=0;s<S;s++){
   if(!inW(s))continue;
   const y0=TOP+s*SYSH;
@@ -581,12 +594,12 @@ function render(){
   let d='M'+x1+' '+(sy===s0?y0-18:yt)+'L'+x1+' '+yt+'L'+x2+' '+yt;if(sy===s1&&v.cl)d+='L'+x2+' '+(y0-18);
   el('path',{d,class:'stroke','stroke-width':1.2});
   if(sy===s0){const t=el('text',{x:x1+4,y:y0-20,'font-size':11,'font-weight':700,class:'ink'});t.textContent=v.n+'.'}}});
- o.forEach(p=>{if(p.e.tp&&inW(Math.floor(p.m/PER))){const y0=TOP+Math.floor(p.m/PER)*SYSH,t=el('text',{x:LM+(p.m%PER)*MW+8+p.dx,y:y0-(vsp.some(v=>p.m>=v.ms&&p.m<=v.me)?34:20),'font-size':11,'font-weight':700,class:'ink'});t.textContent='\u2669='+p.e.tp}});
+ o.forEach(p=>{if(p.e.tp&&inM(p.m)){const y0=TOP+Math.floor(p.m/PER)*SYSH,t=el('text',{x:LM+(p.m%PER)*MW+8+p.dx,y:y0-(vsp.some(v=>p.m>=v.ms&&p.m<=v.me)?34:20),'font-size':11,'font-weight':700,class:'ink'});t.textContent='\u2669='+p.e.tp}});
  if(ghostOn)drawGhost();
  const BP=beamPlan(o);
  o.forEach((p,i)=>{
   const e=p.e,s=Math.floor(p.m/PER),y0=TOP+s*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
-  pos[i]={x,m:p.m};if(!inW(s))return;
+  pos[i]={x,m:p.m};if(!inM(p.m))return;
   const sl=!pmOn&&sel.has(i);
   if(sl)el('rect',{x:x-13,y:y0-30,width:26,height:SP*4+60,rx:6,style:'fill:var(--accent);fill-opacity:.14'});
   const g=el('g',{class:(i===hot?'hot ':'')+(sl?'sel':'')});
@@ -615,13 +628,13 @@ function render(){
    const tp=tiedP(ea,i);if(!tp.length)return;
    const q=o[i+1],s1=Math.floor(p.m/PER),s2=Math.floor(q.m/PER),y1=TOP+s1*SYSH,y2=TOP+s2*SYSH,
     x1=LM+(p.m%PER)*MW+14+p.dx+7,x2=LM+(q.m%PER)*MW+14+q.dx-7,up=BP[i]?BP[i].up:p.e.d-base()<4,d=up?1:-1,g=noteG[i];
-   if(!inW(s1)&&!inW(s2))return;tp.forEach(n=>{
+   if(!inM(p.m)&&!inM(q.m))return;tp.forEach(n=>{
     const t=n.d-base(),a=y1+4*SP-t*SP/2+d*5,b=y2+4*SP-t*SP/2+d*5,
      arc=(xa,xb,y)=>el('path',{d:`M${xa} ${y}Q${(xa+xb)/2} ${y+d*10} ${xb} ${y}`,class:'stroke','stroke-width':1.5,'stroke-linecap':'round'},g);
-    if(s1===s2)arc(x1,x2,a);else{if(inW(s1))arc(x1,LM+PER*MW-6,a);if(inW(s2))arc(LM+6,x2,b)}})})}
+    if(s1===s2)arc(x1,x2,a);else{if(inM(p.m))arc(x1,LM+PER*MW-6,a);if(inM(q.m))arc(LM+6,x2,b)}})})}
  o.forEach((p,i)=>{
   const e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,bl=LM+(p.m%PER)*MW,x=bl+14+p.dx;
-  if(!inW(Math.floor(p.m/PER)))return;
+  if(!inM(p.m))return;
   if(e.rs)repMark(p.b===0?bl:x-p.g,y0,1);
   if(e.re){const nx=o[i+1],last=p.b+e.u>=4-1e-9,bx=last?bl+MW:Math.min(x+p.g,nx&&nx.m===p.m?(x+LM+(nx.m%PER)*MW+14+nx.dx)/2:1e9);repMark(bx,y0,-1);
    const t=el('text',{x:bx-4,y:y0-8,'font-size':12,'font-weight':700,class:'ink','text-anchor':'end'});t.textContent='×'+e.re}
@@ -881,7 +894,7 @@ function drawGhost(){
  const gl=layers[1-L],old=ev;ev=gl.ev;const{o}=layout();ev=old;
  const bs=gl.clef==='F'?-10:2,G=el('g',{class:'gh',style:'opacity:.38;pointer-events:none'});
  o.forEach((p,i)=>{
-  if(!inW(Math.floor(p.m/PER)))return;const g=ghostG[i]=el('g',{class:i===hotG?'ghot':''},G),e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
+  if(!inM(p.m))return;const g=ghostG[i]=el('g',{class:i===hotG?'ghot':''},G),e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
   if(e.r){el('rect',{x:x-4,y:y0+2*SP-3,width:8,height:5,class:'ink'},g);return}
   const fill=e.u<=1,ps=pitches(e).slice().sort((a,b)=>a.d-b.d);
   ps.forEach((n,j)=>{
@@ -1695,6 +1708,7 @@ async function pmSeek(s){
  ctl(true);
 }
 $('pw').addEventListener('scroll',pmScroll,{passive:true});
+addEventListener('scroll',edScroll,{passive:true});addEventListener('resize',edScroll);msv.parentElement.addEventListener('scroll',edScroll,{passive:true});
 let rq=0;function reqRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render();follow()})}
 let dlgYes=null,dlgNeed=1,dlgN=0,dlgT=0;
 function ask(q,yes,need,name){$('dq').textContent=q;$('dn').textContent=name?'“'+name+'”':'';$('dh').textContent='';$('clearOpt').hidden=true;$('clearAllLayers').checked=false;$('dyes').textContent='Evet';dlgYes=yes;dlgNeed=need||1;dlgN=0;dlgT=0;$('dlg').hidden=false;$('dno').focus()}
@@ -2122,7 +2136,9 @@ function scoreCanvas(maxScale){
  return new Promise((res,rej)=>{
   const sv=$('sc'),vb=sv.viewBox&&sv.viewBox.baseVal;
   if(!vb||!vb.width||!hasNotes())return rej(new Error('Dışa aktarmak için önce nota ekle.'));
-  const c=sv.cloneNode(true);
+  if(cullE){cullOff=1;render()}
+   const c=sv.cloneNode(true);
+   if(cullOff){cullOff=0;render()}
   c.querySelectorAll('[style*="--accent"]').forEach(n=>n.remove());
   c.setAttribute('xmlns',NS);c.setAttribute('width',vb.width);c.setAttribute('height',vb.height);c.removeAttribute('class');
   c.setAttribute('style','--ink:#1B2430;--line:#8A94A3;--muted:#6B7686;--accent:#1B2430;--play:#1B2430;color-scheme:light');
