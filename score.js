@@ -115,7 +115,7 @@ let bus=null;
 
 
 
-const HARMONICS={flute:[1,.22,.09,.035,.012,.004],piano:[1,.62,.42,.30,.20,.13,.08,.05,.03],bass:[.7,1,.9,.6,.4,.25,.15,.08]},waves={};
+const HARMONICS={flute:[1,.22,.09,.035,.012,.004],piano:[1,.62,.42,.30,.20,.13,.08,.05,.03],bass:[.7,1,.9,.6,.4,.25,.15,.08],bassflute:[1,.30,.08,.03,.012]},waves={};
 
 let noiseBuf=null,mNode=null;
 
@@ -651,7 +651,7 @@ function addChordTone(d,a){
  else{e.chord=[...(e.chord||[]),{d,a}].sort((u,v)=>u.d-v.d)}
  if(!e.chord.length)delete e.chord;
  render();
- midis(e).forEach(m=>beep(m,.32));
+ previewNotes(e,.32);
  $('st').textContent=at>=0&&oldAcc!==a?'Nota bemol/bekar/diyez olarak güncellendi.':at>=0?'Akor notası kaldırıldı.':'Aynı anda çalacak nota eklendi.';
 }
 function toggleChordMode(){
@@ -676,7 +676,7 @@ function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const v=
 function layerUI(){
  syncVoiceUI();
  $('lyr').textContent='Katman: '+(L+1)+'/5';
- $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas'+(L===1?(layers[0]?.voice==='guitar'?' · Bas gitar':' · Bas piyano'):'')+')':'Sol');
+ $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas'+(L===1?({bass:' · Bas gitar',piano:' · Bas piyano',bassflute:' · Bas flüt'})[voiceProfileForLayer(1)]||'':'')+')':'Sol');
  {const v=layers[L].vol??100;$('vol').value=v;$('vv').textContent='%'+v;$('vt').textContent='Ses seviyesi (Katman '+(L+1)+')';[50,75,100].forEach(n=>$('vol'+n).setAttribute('aria-pressed',String(v===n)))}
  oct=layers[L].clef==='F'?3:4;ui();
 }

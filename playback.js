@@ -1,6 +1,10 @@
 // Porte module: core/playback.js
 // Classic script is intentional: shared top-level lexical scope preserves legacy integrations.
 
+// Gitar akorunda notalar arasındaki küçük gecikme (sn): ani üst üste vuruşu yayar. 0 yaparsan strum kapanır.
+const GUITAR_STRUM=.007;
+// Bas flüt seviyesi çarpanı: bas katman melodiye göre fazla kısık/yüksek gelirse yalnızca bunu değiştir (1 = varsayılan).
+const BF_LEVEL=1;
 function mkCtx(){const C=window.AudioContext||window.webkitAudioContext;try{return new C({latencyHint:'playback'})}catch(e){return new C()}}
 function getBus(){
  ctx=ctx||mkCtx();
@@ -86,8 +90,44 @@ function pluck(m,len,t,vel,dest,bass){
  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(pk,t+.003);out.gain.setTargetAtTime(0,t+len,rel);
  src.connect(bd);bd.connect(out);out.connect(dest);src.start(t);src.stop(t+len+rel*6);
 }
-function voice(m,len,t,vel,dest,prof){
- if(prof==='guitar'||prof==='bass')return pluck(m,len,t,vel,dest,prof==='bass');
+function bassFlute(m,len,t,vel,dest){
+ // Bas flüt (Do3 ≈ 131 Hz'e kadar iner): koyu, nefesli, temel sesi güçlü; flütten yavaş atak ve ince/geç titreşim.
+ // Seviye melodi flütüne yakın tutulur; yalnızca telefon hoparlörünün pes duyarsızlığı için hafif telafi uygulanır.
+ let f=freq(m);while(f<128)f*=2;
+ const lowComp=Math.min(2,Math.max(1,Math.pow(261/f,.75)));
+ const pk=.5*vel*.25*lowComp*BF_LEVEL,att=.055,sus=.9,tau=Math.max(.6,1.7-f/900),rel=.18,end=t+len+rel*6;
+ const out=ctx.createGain(),o=ctx.createOscillator(),lp=ctx.createBiquadFilter();
+ out.gain.setValueAtTime(0,t);
+ out.gain.linearRampToValueAtTime(pk,t+att);
+ out.gain.setTargetAtTime(pk*sus,t+att,tau);
+ out.gain.setTargetAtTime(0,t+len,rel);
+ out.connect(dest);
+ o.setPeriodicWave(getWave('bassflute'));o.frequency.value=f;
+ lp.type='lowpass';lp.frequency.value=Math.min(4200,f*5+700);lp.Q.value=.5;
+ o.connect(lp);lp.connect(out);o.start(t);o.stop(end);
+ if(len>.4){ // vibrato: yavaş giriş, flütten daha ince
+  const lfo=ctx.createOscillator(),lg=ctx.createGain();
+  lfo.frequency.value=4.4+Math.random()*.3;
+  lg.gain.setValueAtTime(0,t);
+  lg.gain.setValueAtTime(0,t+att+.35);
+  lg.gain.linearRampToValueAtTime(f*.0016,t+att+.8);
+  lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(end);
+ }
+ { // nefes: atakta alçak bantlı kısa gürültü
+  const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();
+  src.buffer=getNoise();
+  bp.type='bandpass';bp.frequency.value=Math.min(1800,f*2);bp.Q.value=1.2;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(.05*vel,t+.02);
+  g.gain.setTargetAtTime(0,t+.03,.07);
+  src.connect(bp);bp.connect(g);g.connect(dest);
+  src.start(t);src.stop(t+.3);
+ }
+}
+function voice(m,len,t,vel,dest,prof,cs){
+ // cs: aynı anda çalan nota sayısı. Gitar akorunda her sesin payı 1/√cs: toplam seviye sabit kalır, bus sıkıştırıcısı pompalamaz.
+ if(prof==='guitar'||prof==='bass')return pluck(m,len,t,prof==='guitar'&&cs>1?vel/Math.sqrt(cs):vel,dest,prof==='bass');
+ if(prof==='bassflute')return bassFlute(m,len,t,vel,dest);
  const pn=prof==='piano',f=freq(m);
  if(pn){
   // Pes piyano notalarında telefon/hoparlörlerin düşük frekans hassasiyetini
@@ -143,14 +183,24 @@ function voiceProfileForLayer(k){
  const layer=layers[k];
  // Fa anahtarlı ikinci katman: ayrı bir bas enstrümanı değil,
  // aynı piyano tınısı; peslik yalnızca notanın MIDI frekansından gelir.
- if(k===1&&layer?.clef==='F')return layers[0]?.voice==='guitar'?'bass':'piano';
+ if(k===1&&layer?.clef==='F'){const v=layers[0]?.voice;return v==='guitar'?'bass':v==='piano'?'piano':'bassflute'} // flüt melodisinde bas katman: bas flüt (piyano değil)
  return layer?.voice||(k===1?layers[0]?.voice:null)||'flute';
 }
-function beep(m,len,w=0,k){
+function beep(m,len,w=0,k,cs){
  const dest=(k!=null&&lgs[k])||outNode||getBus();
  if(ctx.state==='suspended')ctx.resume();
  const index=k==null?L:k;
- voice(m,len,ctx.currentTime+w,k==null?(layers[L].vol??100)/100:1,dest,voiceProfileForLayer(index));
+ voice(m,len,ctx.currentTime+w,k==null?(layers[L].vol??100)/100:1,dest,voiceProfileForLayer(index),cs);
+}
+// Bir olayın seslerini çalma kuyruğuna ekler. Gitar akorunda: alttan üste hafif strum + akor kazancı (cs).
+function queueNotes(q,e,k,w,d){
+ const ms=midis(e),gt=ms.length>1&&voiceProfileForLayer(k)==='guitar',srt=gt?ms.slice().sort((a,b)=>a-b):ms;
+ srt.forEach((m,j)=>{const off=gt?j*GUITAR_STRUM:0;q.push({w:w+off,m,l:Math.max(.05,d*.95-off),k,cs:ms.length})});
+}
+// Editörde/önizlemede bir olayın tüm seslerini çalar (aynı kural).
+function previewNotes(e,len){
+ const ms=midis(e),gt=ms.length>1&&voiceProfileForLayer(L)==='guitar',srt=gt?ms.slice().sort((a,b)=>a-b):ms;
+ srt.forEach((m,j)=>beep(m,len,gt?j*GUITAR_STRUM:0,null,ms.length));
 }
 function metroClick(w=0,accent=false){
  const t=ctx.currentTime+w,dest=mNode||getDry();
@@ -197,7 +247,7 @@ async function play(st,T){
  tls.forEach((tl,k)=>tl.forEach(x=>{
   if(x.t<T0-1e-9)return;
   const s0=tm.sec(x.t),d=tm.sec(x.t+x.e.u)-s0,w=s0-tm.sec(T0);end=Math.max(end,w+d);
-  if(!x.e.r)midis(x.e).forEach(m=>q.push({w,m,l:d*.95,k}));
+  if(!x.e.r)queueNotes(q,x.e,k,w,d);
   timers.push(setTimeout(()=>{if(playing){if(k===L)hot=x.i;else hotG=x.i;paintHot();follow()}},w*1000+(Number(prompterState.audioLatency)||0)));
  }));
  if($('metroOn').checked){
@@ -205,7 +255,7 @@ async function play(st,T){
   for(let w=0;w<=end+1e-6;w+=step)q.push({w,click:true});
  }
  q.sort((a,b)=>a.w-b.w);let qi=0;
- const pump=()=>{if(!playing)return;const el=ctx.currentTime-pS;while(qi<q.length&&q[qi].w<=el+.8){const n=q[qi++];if(n.w<el-.08)continue;if(n.click)metroClick(Math.max(0,n.w-el));else beep(n.m,n.l,Math.max(0,n.w-el),n.k)}};
+ const pump=()=>{if(!playing)return;const el=ctx.currentTime-pS;while(qi<q.length&&q[qi].w<=el+.8){const n=q[qi++];if(n.w<el-.08)continue;if(n.click)metroClick(Math.max(0,n.w-el));else beep(n.m,n.l,Math.max(0,n.w-el),n.k,n.cs)}};
  pump();timers.push(setInterval(pump,150));
  timers.push(setTimeout(endPlay,end*1000+450));
 }

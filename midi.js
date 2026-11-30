@@ -14,7 +14,7 @@ function midiBytes(){
   if(!evs.length)return;
   evs.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
   // GM program numarası (0 tabanlı): Flüt=73, Akustik Piyano=0, Çelik telli gitar=25, Elektrik bas (parmak)=33
-  const d=[...vl(0),0xC0+k,({flute:73,piano:0,guitar:25,bass:33})[voiceProfileForLayer(k)]??0];let last=0;
+  const d=[...vl(0),0xC0+k,({flute:73,bassflute:73,piano:0,guitar:25,bass:33})[voiceProfileForLayer(k)]??0];let last=0;
   evs.forEach(([t,on,m])=>{d.push(...vl(t-last),(on?0x90:0x80)+k,m,on?90:0);last=t});
   d.push(...vl(0),255,47,0);tracks.push(d);
  });
