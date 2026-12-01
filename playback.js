@@ -124,34 +124,10 @@ function bassFlute(m,len,t,vel,dest){
   src.start(t);src.stop(t+.3);
  }
 }
-function stylophone(m,len,t,vel,dest){
- // Stylophone: tek osilatörlü, testere dişi (sawtooth) elektronik ses.
- // Zarf yok denecek kadar: anında atak, sabit seviye, kısa ve kesik bırakış (cihazın kalem-tuş hissi).
- // Rezonanslı low-pass ile genizsi/vızıltılı karakter; belirgin ve hızlı vibrato (cihazın vibrato anahtarı gibi).
- const f=freq(m);
- const lowComp=Math.min(1.6,Math.max(1,Math.pow(220/Math.max(55,f),.4)));
- const pk=Math.min(.5,.5*vel*.2*lowComp),att=.004,rel=.03,end=t+len+rel*8;
- const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),out=ctx.createGain();
- o.type='sawtooth';o.frequency.value=f;
- lp.type='lowpass';lp.frequency.value=Math.min(7000,f*8+900);lp.Q.value=2.2;
- out.gain.setValueAtTime(0,t);
- out.gain.linearRampToValueAtTime(pk,t+att);
- out.gain.setTargetAtTime(0,t+len,rel);
- o.connect(lp);lp.connect(out);out.connect(dest);o.start(t);o.stop(end);
- if(len>.12){ // vibrato: hızlı giriş, derin (~12 sent). Derinliği değiştirmek için 0.007 çarpanını ayarla.
-  const lfo=ctx.createOscillator(),lg=ctx.createGain();
-  lfo.frequency.value=6.2+Math.random()*.3;
-  lg.gain.setValueAtTime(0,t);
-  lg.gain.setValueAtTime(0,t+.08);
-  lg.gain.linearRampToValueAtTime(f*.007,t+.25);
-  lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(end);
- }
-}
 function voice(m,len,t,vel,dest,prof,cs){
  // cs: aynı anda çalan nota sayısı. Gitar akorunda her sesin payı 1/√cs: toplam seviye sabit kalır, bus sıkıştırıcısı pompalamaz.
  if(prof==='guitar'||prof==='bass')return pluck(m,len,t,prof==='guitar'&&cs>1?vel/Math.sqrt(cs):vel,dest,prof==='bass');
  if(prof==='bassflute')return bassFlute(m,len,t,vel,dest);
- if(prof==='stylophone')return stylophone(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
  const pn=prof==='piano',f=freq(m);
  if(pn){
   // Pes piyano notalarında telefon/hoparlörlerin düşük frekans hassasiyetini
@@ -207,7 +183,7 @@ function voiceProfileForLayer(k){
  const layer=layers[k];
  // Fa anahtarlı ikinci katman: ayrı bir bas enstrümanı değil,
  // aynı piyano tınısı; peslik yalnızca notanın MIDI frekansından gelir.
- if(k===1&&layer?.clef==='F'){const v=layers[0]?.voice;return v==='guitar'?'bass':v==='piano'?'piano':v==='stylophone'?'stylophone':'bassflute'} // flüt melodisinde bas katman: bas flüt (piyano değil)
+ if(k===1&&layer?.clef==='F'){const v=layers[0]?.voice;return v==='guitar'?'bass':v==='piano'?'piano':'bassflute'} // flüt melodisinde bas katman: bas flüt (piyano değil)
  return layer?.voice||(k===1?layers[0]?.voice:null)||'flute';
 }
 function beep(m,len,w=0,k,cs){
