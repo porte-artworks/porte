@@ -475,7 +475,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!$('dlg').hidden)dlgClose();else if(pmOn)exitPM();else if(sel.size)clearSel()}
  else if(e.key===' '&&pmOn&&$('dlg').hidden){e.preventDefault();pmToggle()}
 });
-$('voiceProfile').addEventListener('change',e=>{layers[0].voice=['piano','guitar','stylophone'].includes(e.target.value)?e.target.value:'flute';if(!playing){try{beep(72,.6)}catch(err){}}});
+$('voiceProfile').addEventListener('change',e=>{layers[0].voice=['piano','guitar','stylophone','violin'].includes(e.target.value)?e.target.value:'flute';if(!playing){try{beep(72,.6)}catch(err){}}});
 layerUI();render();initStore();
 
 /* ===== MIDI İÇE AKTARMA (harici kütüphane yok, çevrimdışı çalışır) ===== */
@@ -672,11 +672,11 @@ function commit(){layers[L].ev=ev}
 function stateStr(){commit();return JSON.stringify({l:layers,L,ts:TS,ks:KS})}
 function restore(s){const o=JSON.parse(s),vs=layers.map(l=>l.vol),vo=layers.map(l=>l.voice);layers=ensureLayers(o.l);layers.forEach((l,i)=>{if(vs[i]!=null)l.vol=vs[i];if(vo[i])l.voice=vo[i];else delete l.voice});L=o.L;if(tsOk(o.ts)){TS=o.ts.map(Number);tsUI()}setKS(o.ks);ksUI();ev=layers[L].ev;sel.clear();cur=null}
 function snap(){hist.push(stateStr());while(hist.length>50||(hist.length>1&&hist.reduce((s,x)=>s+x.length,0)>16e6))hist.shift();redo=[]}
-function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const v=layers[0]?.voice;$('voiceProfile').value=v==='piano'||v==='guitar'||v==='stylophone'?v:'flute'}}
+function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const v=layers[0]?.voice;$('voiceProfile').value=v==='piano'||v==='guitar'||v==='stylophone'||v==='violin'?v:'flute'}}
 function layerUI(){
  syncVoiceUI();
  $('lyr').textContent='Katman: '+(L+1)+'/5';
- $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas'+(L===1?({bass:' · Bas gitar',piano:' · Bas piyano',bassflute:' · Bas flüt',stylophone:' · Bas stylophone'})[voiceProfileForLayer(1)]||'':'')+')':'Sol');
+ $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas'+(L===1?({bass:' · Bas gitar',piano:' · Bas piyano',bassflute:' · Bas flüt',stylophone:' · Bas stylophone',violin:' · Bas keman'})[voiceProfileForLayer(1)]||'':'')+')':'Sol');
  {const v=layers[L].vol??100;$('vol').value=v;$('vv').textContent='%'+v;$('vt').textContent='Ses seviyesi (Katman '+(L+1)+')';[50,75,100].forEach(n=>$('vol'+n).setAttribute('aria-pressed',String(v===n)))}
  oct=layers[L].clef==='F'?3:4;ui();
 }

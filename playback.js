@@ -147,11 +147,59 @@ function stylophone(m,len,t,vel,dest){
   lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(end);
  }
 }
+function violin(m,len,t,vel,dest){
+ // KEMAN (prototip) — yaylı çalgı karakteri:
+ //  • iki hafif detune testere dalgası (±5 sent): tek çizgi yerine zengin, "canlı" yay sesi
+ //  • gövde rezonansları (peaking filtreler) + parlaklığı yay atağında açılan low-pass
+ //  • yumuşak yay atağı, atakta hafif perde kayması (notaya aşağıdan girer) ve kısa yay hışırtısı
+ //  • gecikmeli vibrato: nota oturduktan sonra giriyor (~±15 sent, 5-6 Hz)
+ const f=freq(m);
+ const lowComp=Math.min(1.5,Math.max(1,Math.pow(220/Math.max(110,f),.35)));
+ const pk=Math.min(.5,.5*vel*.17*lowComp);
+ const att=Math.min(.09,Math.max(.03,len*.3)),rel=.09,end=t+len+rel*8;
+ const out=ctx.createGain(),lp=ctx.createBiquadFilter(),mix=ctx.createGain();
+ const o1=ctx.createOscillator(),o2=ctx.createOscillator();
+ o1.type=o2.type='sawtooth';o1.detune.value=-5;o2.detune.value=5;
+ [o1,o2].forEach(o=>{ // atakta hafif aşağıdan giriş
+  o.frequency.setValueAtTime(f*.988,t);
+  o.frequency.exponentialRampToValueAtTime(f,t+.045);
+ });
+ mix.gain.value=.5;o1.connect(mix);o2.connect(mix);
+ const cut=Math.min(9000,f*5+1400+vel*1800);
+ lp.type='lowpass';lp.Q.value=.6;
+ lp.frequency.setValueAtTime(cut*.45,t);
+ lp.frequency.linearRampToValueAtTime(cut,t+att+.06);
+ mix.connect(lp);
+ let last=lp;
+ [[300,2.5,3],[550,2,2.5],[2900,1.1,5]].forEach(([fr,q,g])=>{ // hava/ahşap rezonansı + köprü tepesi
+  const b=ctx.createBiquadFilter();b.type='peaking';b.frequency.value=fr;b.Q.value=q;b.gain.value=g;
+  last.connect(b);last=b;
+ });
+ out.gain.setValueAtTime(0,t);
+ out.gain.linearRampToValueAtTime(pk,t+att);
+ out.gain.setTargetAtTime(pk*.9,t+att,.25);
+ out.gain.setTargetAtTime(0,t+len,rel);
+ last.connect(out);out.connect(dest);
+ o1.start(t);o2.start(t);o1.stop(end);o2.stop(end);
+ if(len>.3){ // gecikmeli vibrato
+  const lfo=ctx.createOscillator(),lg=ctx.createGain();
+  lfo.frequency.value=5.2+Math.random()*.7;
+  lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+.18);
+  lg.gain.linearRampToValueAtTime(f*.0085,t+.55);
+  lfo.connect(lg);lg.connect(o1.frequency);lg.connect(o2.frequency);lfo.start(t);lfo.stop(end);
+ }
+ { // yay hışırtısı: atakta çok kısa, bant geçiren gürültü
+  const ns=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),ng=ctx.createGain();
+  ns.buffer=getNoise();bp.type='bandpass';bp.frequency.value=Math.min(5000,f*3);bp.Q.value=1;
+  ng.gain.value=.06*vel;ns.connect(bp);bp.connect(ng);ng.connect(dest);ns.start(t);
+ }
+}
 function voice(m,len,t,vel,dest,prof,cs){
  // cs: aynı anda çalan nota sayısı. Gitar akorunda her sesin payı 1/√cs: toplam seviye sabit kalır, bus sıkıştırıcısı pompalamaz.
  if(prof==='guitar'||prof==='bass')return pluck(m,len,t,prof==='guitar'&&cs>1?vel/Math.sqrt(cs):vel,dest,prof==='bass');
  if(prof==='bassflute')return bassFlute(m,len,t,vel,dest);
  if(prof==='stylophone')return stylophone(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
+ if(prof==='violin')return violin(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
  const pn=prof==='piano',f=freq(m);
  if(pn){
   // Pes piyano notalarında telefon/hoparlörlerin düşük frekans hassasiyetini
@@ -207,7 +255,7 @@ function voiceProfileForLayer(k){
  const layer=layers[k];
  // Fa anahtarlı ikinci katman: ayrı bir bas enstrümanı değil,
  // aynı piyano tınısı; peslik yalnızca notanın MIDI frekansından gelir.
- if(k===1&&layer?.clef==='F'){const v=layers[0]?.voice;return v==='guitar'?'bass':v==='piano'?'piano':v==='stylophone'?'stylophone':'bassflute'} // flüt melodisinde bas katman: bas flüt (piyano değil)
+ if(k===1&&layer?.clef==='F'){const v=layers[0]?.voice;return v==='guitar'?'bass':v==='piano'?'piano':v==='stylophone'?'stylophone':v==='violin'?'violin':'bassflute'} // flüt melodisinde bas katman: bas flüt (piyano değil)
  return layer?.voice||(k===1?layers[0]?.voice:null)||'flute';
 }
 function beep(m,len,w=0,k,cs){

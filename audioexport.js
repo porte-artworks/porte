@@ -3,7 +3,7 @@
 // OfflineAudioContext'te render eder; MP3 (lamejs) ya da WAV olarak indirir.
 // Tüm kod bir IIFE içinde: diğer dosyalarla isim çakışması olmaz. Dışarıya yalnızca window.exportAudio açılır.
 (function(){
- const VER='v4';             // kartta küçük görünür: doğru sürümün yüklendiğini anlamak için
+ const VER='v5';             // kartta küçük görünür: doğru sürümün yüklendiğini anlamak için
  const TAIL=2.5;             // son notadan sonra bırakılan sönüm payı (sn); sondaki sessizlik sonra kırpılır
  const WITH_METRONOME=false; // true yaparsan metronom seçiliyken tık sesleri de dosyaya yazılır
  const KBPS=128;             // MP3 bit hızı
@@ -34,6 +34,7 @@
   box.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);z-index:99999;padding:14px 16px;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.3);font:15px/1.4 system-ui,sans-serif;border:1px solid '+(dark?'rgba(255,255,255,.2)':'rgba(0,0,0,.15)')+';background:'+(dark?'#1d1f24':'#fff')+';color:'+(dark?'#f2f2f2':'#111');
   const m=document.createElement('div');m.style.cssText='font-weight:600';
   const sub=document.createElement('div');sub.style.cssText='opacity:.7;font-size:13px;margin-top:2px';
+  sub.textContent='MP3/WAV dışa aktarma, programda duyduğun sesi aynen dosyaya yazar. Uzun partisyonlarda bu işlem birkaç dakika sürebilir.';
   const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center';
   const btn=(el,bg,fg)=>{el.style.cssText='display:inline-block;padding:10px 16px;border-radius:12px;border:0;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer;background:'+bg+';color:'+fg;return el};
   const dlA=btn(document.createElement('a'),'#2f5be7','#fff');dlA.textContent='İndir';dlA.hidden=true;
