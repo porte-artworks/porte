@@ -11,7 +11,47 @@
  let busy=false;
 
  const tick=()=>new Promise(r=>setTimeout(r,30));
- function say(m){const s=document.getElementById('st');if(s)s.textContent=m}
+ let sh=null; // ekrandaki durum/indirme kartı
+ function say(m){if(sh)sh.msg(m);const s=document.getElementById('st');if(s)s.textContent=m}
+
+ // Ekranın altında beliren kart: ilerlemeyi gösterir, dosya hazır olunca dokunulabilir İndir/Paylaş düğmeleri sunar.
+ // (Mobil tarayıcılar uzun hazırlıktan sonra kendiliğinden başlayan indirmeyi engelleyebilir; kullanıcı dokunuşu bunu aşar.)
+ function sheet(){
+  const old=document.getElementById('expSheet');
+  if(old){if(old._url)URL.revokeObjectURL(old._url);old.remove()}
+  const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const box=document.createElement('div');box.id='expSheet';
+  box.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);z-index:99999;padding:14px 16px;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.3);font:15px/1.4 system-ui,sans-serif;border:1px solid '+(dark?'rgba(255,255,255,.2)':'rgba(0,0,0,.15)')+';background:'+(dark?'#1d1f24':'#fff')+';color:'+(dark?'#f2f2f2':'#111');
+  const m=document.createElement('div');m.style.cssText='font-weight:600';
+  const sub=document.createElement('div');sub.style.cssText='opacity:.7;font-size:13px;margin-top:2px';
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:12px;flex-wrap:wrap';
+  const btn=(el,bg,fg)=>{el.style.cssText='display:inline-block;padding:10px 16px;border-radius:12px;border:0;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer;background:'+bg+';color:'+fg;return el};
+  const dlA=btn(document.createElement('a'),'#2f5be7','#fff');dlA.textContent='İndir';dlA.hidden=true;
+  const shB=btn(document.createElement('button'),dark?'#333':'#e8eaf0',dark?'#f2f2f2':'#111');shB.textContent='Paylaş';shB.hidden=true;
+  const clB=btn(document.createElement('button'),dark?'#333':'#e8eaf0',dark?'#f2f2f2':'#111');clB.textContent='Kapat';
+  row.appendChild(dlA);row.appendChild(shB);row.appendChild(clB);
+  box.appendChild(m);box.appendChild(sub);box.appendChild(row);document.body.appendChild(box);
+  const close=()=>{if(box._url)URL.revokeObjectURL(box._url);box.remove();if(sh===api)sh=null};
+  clB.onclick=close;
+  const api={
+   msg(x){m.textContent=x},
+   fail(x){m.textContent='Ses dosyası oluşturulamadı';sub.textContent=x},
+   done(blob,name){
+    const url=URL.createObjectURL(blob);box._url=url;
+    m.textContent='Ses dosyası hazır';
+    sub.textContent=name+' · '+(blob.size>=1048576?(blob.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(blob.size/1024))+' KB');
+    dlA.href=url;dlA.download=name;dlA.hidden=false;
+    try{
+     const f=new File([blob],name,{type:blob.type});
+     if(navigator.canShare&&navigator.canShare({files:[f]})){
+      shB.hidden=false;
+      shB.onclick=()=>navigator.share({files:[f],title:name}).catch(()=>{});
+     }
+    }catch(e){}
+   }
+  };
+  return api;
+ }
 
  function loadLame(){
   return new Promise((res,rej)=>{
@@ -111,13 +151,6 @@
   return new Blob(parts,{type:'audio/mpeg'});
  }
 
- function download(blob,name){
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
- }
-
  // fmt: 'mp3' (varsayılan) ya da 'wav'. MP3 kodlayıcı yüklenemezse otomatik WAV'a döner.
  async function exportAudio(fmt){
   if(busy)return;
@@ -127,6 +160,7 @@
   busy=true;
   const btn=document.getElementById('expAudio');
   if(btn)btn.disabled=true;
+  sh=sheet();
   try{
    say('Ses hazırlanıyor…');await tick();
    const oc=schedule();
@@ -141,12 +175,13 @@
     blob=wavBlob(l,r,buf.sampleRate);ext='wav';
     if(fmt!=='wav')alert('MP3 kodlayıcı yüklenemedi (internet gerekli). WAV olarak indirildi.');
    }
-   download(blob,'porte.'+ext);
+   sh.done(blob,'porte.'+ext);
   }catch(e){
    console.error(e);
-   alert('Ses dosyası oluşturulamadı: '+(e&&e.message||e));
+   if(sh)sh.fail(String(e&&e.message||e));
   }finally{
-   say('');busy=false;
+   const s=document.getElementById('st');if(s)s.textContent='';
+   busy=false;
    if(btn)btn.disabled=false;
   }
  }
