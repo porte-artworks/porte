@@ -97,8 +97,9 @@ async function saveSc(){
  if(old){ask('Bu adla kayıtlı bir partisyon var. Üzerine yazılsın mı?',()=>doSave(name,id),1,name);return}
  doSave(name,id)
 }
+function mkRec(name){commit();return {name,title:($('pieceTitle').value||'').trim(),composer:($('composer').value||'').trim(),ts:TS.slice(),ks:KS,bpm:+$('bpm').value,l:JSON.parse(JSON.stringify(layers)),t:Date.now(),prompter:{bpm:prompterState.bpm,countdownSeconds:prompterState.countdownSeconds,lookAhead:prompterState.lookAhead,restMode:prompterState.restMode,audioEnabled:prompterState.audioEnabled,audioScope:prompterState.audioScope,metronomeEnabled:prompterState.metronomeEnabled,metronomeBpm:prompterState.metronomeBpm,previewEnabled:prompterState.previewEnabled,size:prompterState.size,display:prompterState.display,wake:prompterState.wake,loopEnabled:prompterState.loopEnabled,loopStart:prompterState.loopStart,loopEnd:prompterState.loopEnd,audioLatency:prompterState.audioLatency}}}
 async function doSave(name,id){
- commit();const rec={name,title:($('pieceTitle').value||'').trim(),composer:($('composer').value||'').trim(),ts:TS.slice(),ks:KS,bpm:+$('bpm').value,l:JSON.parse(JSON.stringify(layers)),t:Date.now(),prompter:{bpm:prompterState.bpm,countdownSeconds:prompterState.countdownSeconds,lookAhead:prompterState.lookAhead,restMode:prompterState.restMode,audioEnabled:prompterState.audioEnabled,audioScope:prompterState.audioScope,metronomeEnabled:prompterState.metronomeEnabled,metronomeBpm:prompterState.metronomeBpm,previewEnabled:prompterState.previewEnabled,size:prompterState.size,display:prompterState.display,wake:prompterState.wake,loopEnabled:prompterState.loopEnabled,loopStart:prompterState.loopStart,loopEnd:prompterState.loopEnd,audioLatency:prompterState.audioLatency}};
+ const rec=mkRec(name);
  try{
   if(store)await store.doc(id).set(rec);
   else localStorage.setItem('porte.scores',JSON.stringify([{id,...rec},...saved.filter(x=>x.id!==id&&!x.preset)]));
@@ -106,7 +107,8 @@ async function doSave(name,id){
  }catch(e){$('st').textContent='Kaydedilemedi: bu tarayıcıda kayıt kullanılamıyor.'}
  loadList();
 }
-function openSc(id){const r=saved.find(x=>x.id===id);if(!r)return;snap();prompterState.pausedBeat=0;prompterState.startBeat=0;prompterState.loopEnabled=false;prompterState.loopStart=0;prompterState.loopEnd=0;if(r.prompter)Object.assign(prompterState,r.prompter);prompterState.pausedBeat=0;prompterState.startBeat=0;TS=tsOk(r.ts)?r.ts.map(Number):[4,4];tsUI();setKS(r.ks);ksUI();layers=ensureLayers(JSON.parse(JSON.stringify(r.l||[{ev:r.ev||[],clef:'G'},{ev:[],clef:'F'}])));if(r.preset)layers.forEach(l=>l.voice='piano');L=0;ev=layers[0].ev;layerUI();hmSync();$('bpm').value=r.bpm||100;$('bv').textContent=$('bpm').value;$('nm').value=r.name;$('pieceTitle').value=r.title||'';$('composer').value=r.composer||'';sel.clear();cur=null;render();$('st').textContent='“'+r.name+'” açıldı.'}
+function openSc(id){const r=saved.find(x=>x.id===id);if(r)openRec(r)}
+function openRec(r){snap();prompterState.pausedBeat=0;prompterState.startBeat=0;prompterState.loopEnabled=false;prompterState.loopStart=0;prompterState.loopEnd=0;if(r.prompter)Object.assign(prompterState,r.prompter);prompterState.pausedBeat=0;prompterState.startBeat=0;TS=tsOk(r.ts)?r.ts.map(Number):[4,4];tsUI();setKS(r.ks);ksUI();layers=ensureLayers(JSON.parse(JSON.stringify(r.l||[{ev:r.ev||[],clef:'G'},{ev:[],clef:'F'}])));if(r.preset)layers.forEach(l=>l.voice='piano');L=0;ev=layers[0].ev;layerUI();hmSync();$('bpm').value=r.bpm||100;$('bv').textContent=$('bpm').value;$('nm').value=r.name;$('pieceTitle').value=r.title||'';$('composer').value=r.composer||'';sel.clear();cur=null;render();$('st').textContent='“'+r.name+'” açıldı.'}
 async function delSc(id){try{if(store)await store.doc(id).delete();else localStorage.setItem('porte.scores',JSON.stringify(saved.filter(x=>x.id!==id&&!x.preset)))}catch(e){}loadList()}
 function showList(){
  const box=$('lst');box.innerHTML='';
