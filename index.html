@@ -466,6 +466,7 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 <label style="margin-top:6px"><input type="radio" name="pubPerm" value="view" checked> Yalnızca görüntüle ve dinle</label>
 <label style="margin-top:6px"><input type="radio" name="pubPerm" value="copy"> Kendi hesabına kopyalayabilsin</label></fieldset>
 <p class="dn" style="margin-top:8px">Not: “Yalnızca görüntüle” seçsen de parça verisi teknik olarak okunabilir; bu seçenek kopyalama düğmelerini gizler.</p>
+<div hidden id="pubAuth" style="margin-top:10px"><p class="dn" style="margin-bottom:6px">Yayınlamak için e-postanla giriş yap; sana bir giriş bağlantısı göndeririz. Bağlantı sayfayı yeniler, o yüzden önce parçayı Kaydet ile sakla.</p><div style="display:flex;gap:6px"><input autocomplete="email" id="pubEmail" placeholder="e-posta" style="flex:1;min-width:0" type="email"><button id="pubSend" onclick="pubSendLink()" type="button">Gönder</button></div></div>
 <p class="dn" id="pubMsg" role="status"></p>
 <div class="dbtn"><button id="pubNo" onclick="pubClose()" type="button">İptal</button><button class="primary" id="pubOk" onclick="pubGo()" type="button">Yayınla</button></div></div></div>
 <div aria-labelledby="rcq" aria-modal="true" class="ov" hidden id="rcDlg" role="dialog"><div class="box">
@@ -530,6 +531,7 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 <script src="svg.js"></script>
 <script src="export.js"></script>
 <script src="publish.js"></script>
+<script src="publish-supabase.js"></script>
 <script src="audioexport.js?v=5"></script>
 <script src="score.js"></script>
 <script>

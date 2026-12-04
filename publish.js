@@ -38,7 +38,9 @@ const PorteCloud=(()=>{
   publish:opts=>Promise.resolve().then(()=>need().publish(buildRecord(opts))),
   list:()=>Promise.resolve().then(()=>need().list()),
   get:id=>Promise.resolve().then(()=>need().get(id)),
-  remove:id=>Promise.resolve().then(()=>need().remove(id))
+  remove:id=>Promise.resolve().then(()=>need().remove(id)),
+  signedIn:()=>A&&A.signedIn?A.signedIn():true,
+  signIn:email=>Promise.resolve().then(()=>{if(!A||!A.signIn)throw new Error('Giriş desteklenmiyor.');return A.signIn(email)})
  };
 })();
 
@@ -49,7 +51,7 @@ function pubOpen(){
  $('pubTitle').value=($('pieceTitle').value||$('nm').value||'').trim();
  $('pubComposer').value=($('composer').value||'').trim();
  document.querySelector('input[name="pubPerm"][value="view"]').checked=true;
- $('pubMsg').textContent='';$('pubOk').disabled=false;
+ $('pubMsg').textContent='';$('pubOk').disabled=false;$('pubAuth').hidden=PorteCloud.signedIn();
  $('pubDlg').hidden=false;$('pubTitle').focus();
 }
 function pubClose(){$('pubDlg').hidden=true}
@@ -59,7 +61,15 @@ async function pubGo(){
   const rec=await PorteCloud.publish({title:$('pubTitle').value,composer:$('pubComposer').value,
    allowCopy:document.querySelector('input[name="pubPerm"]:checked').value==='copy'});
   pubClose();$('st').textContent='“'+rec.title+'” yayınlandı.';
- }catch(e){$('pubMsg').textContent=(e&&e.message)||'Yayınlanamadı.';b.disabled=false}
+ }catch(e){$('pubMsg').textContent=(e&&e.message)||'Yayınlanamadı.';if(e&&e.code==='auth')$('pubAuth').hidden=false;b.disabled=false}
+}
+async function pubSendLink(){
+ const m=$('pubEmail').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(m)){$('pubMsg').textContent='Geçerli bir e-posta yaz.';return}
+ $('pubSend').disabled=true;
+ try{await PorteCloud.signIn(m);$('pubMsg').textContent='Bağlantı gönderildi. E-postandaki bağlantıya dokun.'}
+ catch(e){$('pubMsg').textContent=(e&&e.message)||'Gönderilemedi.'}
+ $('pubSend').disabled=false;
 }
 
 // Adapter takıldıktan sonra çağır: düğmeyi gösterir/gizler.
