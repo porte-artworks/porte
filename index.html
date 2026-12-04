@@ -335,6 +335,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(var(--tbh) + 250px + env(safe-area-inset-bottom,0px))}
 /* Ritim ve işaretler: Nota girişi kartının içinde, başlıksız */
 .rhythm-inline{width:100%;margin-top:8px;border-top:0;padding-top:0}
+body.vo #ed,body.vo .note-card,body.vo #saveBar{display:none!important}body.vo #sc{pointer-events:none}
+.vo-bar{position:sticky;top:0;z-index:30;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px;padding:8px 10px;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:12px}.vo-bar[hidden]{display:none}.vo-bar span{flex:1;min-width:140px;font-weight:600}
+.com-row{padding:10px 0;border-bottom:1px solid var(--border)}.com-list{max-height:55vh;overflow:auto}
 </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20fill%3D%22%2319B5C8%22%2F%3E%3Cg%20fill%3D%22%230B1B33%22%3E%3Crect%20x%3D%2226%22%20y%3D%2232%22%20width%3D%227%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%2239%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%22118%22%20y%3D%2232%22%20width%3D%223%22%20height%3D%2296%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%2232%22%20width%3D%227%22%20height%3D%2296%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2266%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2294%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2266%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2294%22%20r%3D%227%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M75%2054%20L87%2068%20L74%2083%20L86%2097%20Q70%2097%2074%20110%22%20fill%3D%22none%22%20stroke%3D%22%230B1B33%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"/>
 <meta name="theme-color" content="#19B5C8"/>
@@ -370,6 +373,7 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 <main>
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h1>Porte</h1><button id="langBtn" type="button" lang="en" style="min-width:48px;font-weight:600">EN</button></div>
 <p class="sub">Porteye dokun ya da Solfej tuşlarına bas. Aynı anda birden fazla nota için bir notayı seçip “Aynı ana nota ekle”yi kullan.</p>
+<div class="vo-bar" hidden id="voBar" role="status"><span id="voTxt"></span><button hidden id="voCopy" onclick="comEnd(true);$('nm').value=$('pieceTitle').value;$('st').textContent='Kopya düzenlenebilir. Kaydet ile sakla.'" type="button">Kopyala ve düzenle</button><button onclick="comEnd(false)" type="button">Kapat</button></div>
 <section class="edit-bar" id="ed" hidden aria-label="Nota düzenleme">
 <div class="edit-main">
 <span class="edit-status" id="edStatus">—</span>
@@ -441,8 +445,8 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 
 <p class="status" id="st">Dokunduğun yere nota eklenir.</p>
 </section>
-<div class="panel" style="margin-top:12px">
-<div class="row"><input id="nm" maxlength="40" placeholder="Kayıt adı" aria-label="Kayıt adı" style="flex:1;min-width:130px" type="text"/><input id="pieceTitle" maxlength="100" placeholder="Parça başlığı (isteğe bağlı)" aria-label="Parça başlığı" style="flex:1;min-width:150px" type="text"/><input id="composer" maxlength="80" placeholder="Besteci (isteğe bağlı)" aria-label="Besteci" style="flex:1;min-width:130px" type="text"/><button class="primary" onclick="saveSc()">Kaydet</button><button onclick="exportMidi()">MIDI indir</button><button onclick="$('midiIn').click()" type="button">MIDI içe aktar</button><input accept=".mid,.midi,audio/midi,audio/x-midi" hidden id="midiIn" type="file"/><button onclick="exportMusicXml()" type="button">MusicXML indir</button><button onclick="$('xmlIn').click()" type="button">MusicXML içe aktar</button><input accept=".xml,.musicxml,.mxl,application/xml,text/xml,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml" hidden id="xmlIn" type="file"/><button onclick="exportPNG()" type="button">PNG</button><button onclick="exportPDF()" type="button">PDF</button><button onclick="shareLink()" type="button">🔗 Bağlantı</button><button hidden id="pubBtn" onclick="pubOpen()" type="button">🌐 Yayınla</button></div>
+<div class="panel" id="saveBar" style="margin-top:12px">
+<div class="row"><input id="nm" maxlength="40" placeholder="Kayıt adı" aria-label="Kayıt adı" style="flex:1;min-width:130px" type="text"/><input id="pieceTitle" maxlength="100" placeholder="Parça başlığı (isteğe bağlı)" aria-label="Parça başlığı" style="flex:1;min-width:150px" type="text"/><input id="composer" maxlength="80" placeholder="Besteci (isteğe bağlı)" aria-label="Besteci" style="flex:1;min-width:130px" type="text"/><button class="primary" onclick="saveSc()">Kaydet</button><button onclick="exportMidi()">MIDI indir</button><button onclick="$('midiIn').click()" type="button">MIDI içe aktar</button><input accept=".mid,.midi,audio/midi,audio/x-midi" hidden id="midiIn" type="file"/><button onclick="exportMusicXml()" type="button">MusicXML indir</button><button onclick="$('xmlIn').click()" type="button">MusicXML içe aktar</button><input accept=".xml,.musicxml,.mxl,application/xml,text/xml,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml" hidden id="xmlIn" type="file"/><button onclick="exportPNG()" type="button">PNG</button><button onclick="exportPDF()" type="button">PDF</button><button onclick="shareLink()" type="button">🔗 Bağlantı</button><button hidden id="pubBtn" onclick="pubOpen()" type="button">🌐 Yayınla</button><button hidden id="comBtn" onclick="comOpen()" type="button">🌐 Topluluk</button></div>
 <div class="lst" id="lst"></div>
 </div>
 <details class="about" style="margin-top:24px;color:var(--muted)">
@@ -457,6 +461,7 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 <button class="primary" id="tbPlay">▶ Çal</button>
 <div class="tb-tempo" role="group" aria-label="Tempo"><button id="tbSlow" aria-label="Tempoyu 5 azalt">−</button><input id="tbBpm" type="number" inputmode="numeric" min="20" max="300" step="1" value="100" aria-label="Tempo (BPM)"><button id="tbFast" aria-label="Tempoyu 5 artır">+</button></div>
 </nav>
+<div aria-labelledby="comq" aria-modal="true" class="ov" hidden id="comDlg" role="dialog"><div class="box"><p id="comq"><b>🌐 Topluluk</b></p><p class="dn" id="comMsg" role="status"></p><div class="com-list" id="comList"></div><div class="dbtn"><button onclick="comOpen()" type="button">Yenile</button><button class="primary" onclick="comClose()" type="button">Kapat</button></div></div></div>
 <div aria-labelledby="dq" aria-modal="true" class="ov" hidden="" id="dlg" role="dialog"><div class="box"><p id="dq"></p><p class="dn" id="dn"></p><label class="clear-option" hidden id="clearOpt"><input id="clearOnly" type="checkbox"><span>Yalnızca seçili katmanı temizle</span></label><p class="dn" id="dh"></p><div class="dbtn"><button id="dno">Hayır</button><button class="primary" id="dyes">Evet</button></div></div></div>
 <div aria-labelledby="tpq" aria-modal="true" class="ov" hidden="" id="tpDlg" role="dialog"><div class="box"><p id="tpq"><b>Tempo değişimi</b></p><p class="dn">Seçili notadan itibaren bu tempo kullanılır.</p><label>♩ = <input id="tpv" type="number" inputmode="numeric" min="20" max="300" step="1"></label><p class="dn" id="tpHint"></p><div class="dbtn"><button id="tpNo">İptal</button><button id="tpDel" hidden>Kaldır</button><button class="primary" id="tpOk">Tamam</button></div></div></div>
 <div aria-labelledby="pubq" aria-modal="true" class="ov" hidden id="pubDlg" role="dialog"><div class="box"><p id="pubq"><b>Partisyonu yayınla</b></p><p class="dn">Yayınlanan parça topluluk galerisinde görünür.</p>
@@ -532,6 +537,7 @@ body:has(#ed:not([hidden]) #edMorePanel:not([hidden])) main{padding-bottom:calc(
 <script src="export.js"></script>
 <script src="publish.js"></script>
 <script src="publish-supabase.js"></script>
+<script src="community.js"></script>
 <script src="audioexport.js?v=5"></script>
 <script src="score.js"></script>
 <script>

@@ -75,6 +75,7 @@ async function pubSendLink(){
 // Adapter takıldıktan sonra çağır: düğmeyi gösterir/gizler.
 function pubInit(){
  const b=document.getElementById('pubBtn');if(b)b.hidden=!PorteCloud.available();
+ const c=document.getElementById('comBtn');if(c)c.hidden=!PorteCloud.available();
 }
 (function(){
  if(/[?&]cloud=demo\b/.test(location.search))PorteCloud.use(PorteCloud.demo);
