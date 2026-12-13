@@ -318,7 +318,7 @@ async function play(st,T){
   if(x.t<T0-1e-9)return;
   const s0=tm.sec(x.t),d=tm.sec(x.t+x.e.u)-s0,w=s0-tm.sec(T0);end=Math.max(end,w+d);
   if(!x.e.r)queueNotes(q,x.e,k,w,d);
-  timers.push(setTimeout(()=>{if(playing){if(k===L)hot=x.i;else hotG=x.i;paintHot();follow()}},w*1000+(Number(prompterState.audioLatency)||0)));
+  timers.push(setTimeout(()=>{if(playing){if(k===L)hot=x.i;else hotG[k]=x.i;paintHot();follow()}},w*1000+(Number(prompterState.audioLatency)||0)));
  }));
  if($('metroOn').checked){
   const bpm=Math.max(20,Math.min(300,Number($('metroBpm').value)||120)),step=60/bpm;
@@ -329,10 +329,10 @@ async function play(st,T){
  pump();timers.push(setInterval(pump,150));
  timers.push(setTimeout(endPlay,end*1000+450));
 }
-function stopPlay(){timers.forEach(clearTimeout);timers=[];const o=outNode,m=mNode;try{if(o&&ctx){o.gain.cancelScheduledValues(ctx.currentTime);o.gain.setTargetAtTime(0,ctx.currentTime,.015)}}catch(e){}setTimeout(()=>{try{o&&o.disconnect()}catch(e){}try{m&&m.disconnect()}catch(e){}},220);outNode=null;mNode=null;playing=false;hot=-1;hotG=-1;$('play').textContent='Çal';pmIco();render()}
+function stopPlay(){timers.forEach(clearTimeout);timers=[];const o=outNode,m=mNode;try{if(o&&ctx){o.gain.cancelScheduledValues(ctx.currentTime);o.gain.setTargetAtTime(0,ctx.currentTime,.015)}}catch(e){}setTimeout(()=>{try{o&&o.disconnect()}catch(e){}try{m&&m.disconnect()}catch(e){}},220);outNode=null;mNode=null;playing=false;hot=-1;hotG=[];$('play').textContent='Çal';pmIco();render()}
 function totB(){return Math.max(0,...layers.map(l=>{const t=timeline(l.ev),x=t[t.length-1];return x?x.t+x.e.u:0}))}
 function endPlay(){stopPlay();pPos=0;if(pmOn){hotAt(0);ctl(true)}}
-function hotAt(p){hot=-1;hotG=-1;layers.forEach((l,k)=>{const x=timeline(l.ev).find(x=>p>=x.t-1e-9&&p<x.t+x.e.u-1e-9);if(x){if(k===L)hot=x.i;else if(k===(L+1)%layers.length)hotG=x.i}});render();follow()}
+function hotAt(p){hot=-1;hotG=[];layers.forEach((l,k)=>{const x=timeline(l.ev).find(x=>p>=x.t-1e-9&&p<x.t+x.e.u-1e-9);if(x){if(k===L)hot=x.i;else hotG[k]=x.i}});render();follow()}
 function follow(){
  if(!pmOn||hot<0||!pos[hot])return;
  const w=$('pw'),k=psvOff().k,p=pos[hot],nx=psvOff().l+p.x*k,ty=psvOff().t+(TOP+Math.floor(p.m/PER)*SYSH-40)*k,by=ty+(SP*4+90)*k,o={behavior:'smooth'};
@@ -350,7 +350,7 @@ function enterPM(){
  pmOn=true;svg=psv;$('pm').hidden=false;document.body.style.overflow='hidden';pmIco();pmPad();pmFit();
  $('pw').scrollTo(0,0);hotAt(pPos);ctl(true);
 }
-function exitPM(){if(playing)stopPlay();clearTimeout(ctlT);pmOn=false;svg=msv;$('pm').hidden=true;$('pw').style.paddingBottom='';SYSH=130;document.body.style.overflow='';hot=-1;hotG=-1;render()}
+function exitPM(){if(playing)stopPlay();clearTimeout(ctlT);pmOn=false;svg=msv;$('pm').hidden=true;$('pw').style.paddingBottom='';SYSH=130;document.body.style.overflow='';hot=-1;hotG=[];render()}
 async function pmToggle(){
  if(playing){pPos=curPos();stopPlay();hotAt(pPos);ctl(true);return}
  if(pPos>=totB()-1e-6)pPos=0;
@@ -1503,12 +1503,12 @@ function pmScroll(){if(!pmOn||pwRaf)return;pwRaf=requestAnimationFrame(()=>{pwRa
 function paintHot(){ // yalnızca önceki ve yeni notayı günceller
  const a=hot>=0?noteG[hot]||null:null;
  if(a!==lastHot){if(lastHot)lastHot.classList.remove('hot');if(a)a.classList.add('hot');lastHot=a}
- const b=hotG>=0?ghostG[hotG]||null:null;
- if(b!==lastGh){if(lastGh)lastGh.classList.remove('ghot');if(b)b.classList.add('ghot');lastGh=b}
+ layers.forEach((l,k)=>{const b=ghostG[k]?.[hotG[k]]||null,was=lastGh[k]||null;
+  if(b!==was){if(was)was.classList.remove('ghot');if(b)b.classList.add('ghot');lastGh[k]=b}});
 }
 function render(){
  const{o,n}=layout();let S=Math.ceil(n/PER);
- if(ghostOn){const old=ev;ev=layers[(L+1)%layers.length].ev;const n2=layout().n;ev=old;S=Math.max(S,Math.ceil(n2/PER))}
+ if(ghostOn){const old=ev;layers.forEach((l,k)=>{if(k===L)return;ev=l.ev;S=Math.max(S,Math.ceil(layout().n/PER))});ev=old}
  pos=[];noteG=[];ghostG=[];
  svg.setAttribute('viewBox',`0 0 ${W} ${TOP+(S-1)*SYSH+SP*4+50}`);svg.innerHTML='';poC=null;
  pmS=S;if(pmOn){const a=pmVis(S)[0];vs0=Math.max(0,Math.min(a,S-PWIN));vs1=Math.min(S,vs0+PWIN)}else{cullE=false;const g=cullOff?null:edGeo(S);if(g){cullE=true;vs0=Math.max(0,g.a-1);vs1=Math.min(S,g.b+2);ec0=Math.max(0,g.c0-1);ec1=Math.min(PER-1,g.c1+1)}else{vs0=0;vs1=1e9}}
@@ -1577,7 +1577,7 @@ function render(){
  if(cur!=null&&!pmOn){if(cur>ev.length)cur=ev.length;let cx=LM+8,cy=TOP;if(cur>0&&pos[cur-1]){cx=pos[cur-1].x+16;cy=TOP+Math.floor(pos[cur-1].m/PER)*SYSH}
   el('line',{x1:cx,x2:cx,y1:cy-28,y2:cy+SP*4+28,style:'stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3'})}
  $('endb').hidden=cur==null;
- lastHot=hot>=0?noteG[hot]||null:null;lastGh=hotG>=0?ghostG[hotG]||null:null;
+ lastHot=hot>=0?noteG[hot]||null:null;lastGh=ghostG.map((g,k)=>g[hotG[k]]||null);
  updateEditUI();
 }
 function qRestD(x,y,k=1){const P=(a,b)=>`${(x+a*k).toFixed(2)} ${(y+b*k).toFixed(2)}`;
@@ -1629,11 +1629,12 @@ function bassClef(y0){
  el('path',{d:`M16 ${y0+SP-1}C28 ${y0+SP-2} 31 ${y0+SP*2.4} 14 ${y0+SP*4.2}`,style:'stroke:var(--ink);fill:none;stroke-width:2.6;stroke-linecap:round'});
  [.5,1.5].forEach(k=>el('circle',{cx:35,cy:y0+k*SP,r:1.7,class:'ink'}));
 }
-function drawGhost(){
- const gl=layers[(L+1)%layers.length],old=ev;ev=gl.ev;const{o}=layout();ev=old;
+function drawGhost(){layers.forEach((l,k)=>{if(k!==L&&l.ev.length)drawGhostLayer(l,k)})} // etkin katman dışındaki tüm katmanlar
+function drawGhostLayer(gl,k){
+ const old=ev,notes=ghostG[k]=[];ev=gl.ev;const{o}=layout();ev=old;
  const bs=gl.clef==='F'?-10:2,G=el('g',{class:'gh',style:'opacity:.38;pointer-events:none'});
  o.forEach((p,i)=>{
-  if(!inM(p.m))return;const g=ghostG[i]=el('g',{class:i===hotG?'ghot':''},G),e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
+  if(!inM(p.m))return;const g=notes[i]=el('g',{class:i===hotG[k]?'ghot':''},G),e=p.e,y0=TOP+Math.floor(p.m/PER)*SYSH,x=LM+(p.m%PER)*MW+14+p.dx;
   if(e.r){el('rect',{x:x-4,y:y0+2*SP-3,width:8,height:5,class:'ink'},g);return}
   const fill=e.u<=1,ps=pitches(e).slice().sort((a,b)=>a.d-b.d);
   ps.forEach((n,j)=>{
@@ -2036,7 +2037,7 @@ const PRESETS=(()=>{
   ]}
  ];
 })();
-let dur=1,acc=0,rest=false,hot=-1,playing=false,ctx=null,inp='staff',oct=4,sel=new Set(),clip=[],hist=[],pos=[],cur=null,store=null,saved=[],layers=[{ev:ev,clef:'G'},{ev:dfBass,clef:'F'},{ev:[],clef:'G'},{ev:[],clef:'G'},{ev:[],clef:'G'}],L=0,redo=[],timers=[],outNode=null,ghostOn=false,namesOn=false,lgs=[],hotG=-1,multiSelect=false,chordMode=false;
+let dur=1,acc=0,rest=false,hot=-1,playing=false,ctx=null,inp='staff',oct=4,sel=new Set(),clip=[],hist=[],pos=[],cur=null,store=null,saved=[],layers=[{ev:ev,clef:'G'},{ev:dfBass,clef:'F'},{ev:[],clef:'G'},{ev:[],clef:'G'},{ev:[],clef:'G'}],L=0,redo=[],timers=[],outNode=null,ghostOn=false,namesOn=false,lgs=[],hotG=[],multiSelect=false,chordMode=false;
 const $=id=>document.getElementById(id),msv=$('sc'),psv=$('psv'),NS='http://www.w3.org/2000/svg';let svg=msv,pmOn=false,pPos=0,pS=0,pB=0,pSpb=.6,pTM=null,ctlT=0;
 const midiPitch=(d,a=0)=>12*(4+Math.floor(d/7)+1)+SEMI[((d%7)+7)%7]+a;
 const midi=e=>midiPitch(e.d,e.a||0);
@@ -2045,7 +2046,7 @@ const midis=e=>pitches(e).map(n=>midiPitch(n.d,n.a||0));
 const freq=m=>440*Math.pow(2,(m-69)/12);
 
 
-let noteG=[],ghostG=[],lastHot=null,lastGh=null;
+let noteG=[],ghostG=[],lastHot=null,lastGh=[];
 // Oynatma modu sanal çizim: yalnızca ekrandaki (+ tampon) porteler çizilir; viewBox tam yükseklikte kalır, kaydırma çubuğu sabit
 let vs0=0,vs1=1e9,pmS=1,pwRaf=0,ec0=0,ec1=99,cullE=false,cullOff=0,edRaf=0;
 const PFIT=8,PWIN=9,inW=s=>(!pmOn&&!cullE)||(s>=vs0&&s<vs1),inC=c=>pmOn||!cullE||(c>=ec0&&c<=ec1),inM=m=>inW(Math.floor(m/PER))&&inC(m%PER);
