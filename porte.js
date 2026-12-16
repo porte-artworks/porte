@@ -1266,6 +1266,7 @@ function info(){
 }
 function updateEditUI(){
  const ed=$('ed');if(!ed)return;
+ if(sel.size!==1&&replaceMode)setReplace(false);
  if(!sel.size){ed.hidden=true;chordMode=false;$('chordModeBtn').setAttribute('aria-pressed','false');$('chordModeBtn').textContent='Aynı ana nota ekle';return}
  ed.hidden=false;
  const one=sel.size===1?ev[selIdx()[0]]:null,count=one&&!one.r?midis(one).length:0;
@@ -1321,6 +1322,34 @@ function seq(st){
  return out;
 }
 function insHere(){const ids=selIdx();if(!ids.length){$('st').textContent='Önce hangi notanın arkasına ekleneceğini seç.';return}cur=ids[ids.length-1]+1;sel.clear();ui();render();$('st').textContent='Yeni notalar kesikli çizgiye eklenir.'}
+let replaceMode=false;
+function setReplace(on){replaceMode=on;const b=$('repBtn');b.setAttribute('aria-pressed',String(on));b.textContent=on?'Değiştir: Açık':'Değiştir'}
+function toggleReplaceMode(){
+ if(playing)return;
+ if(sel.size!==1){$('st').textContent='Değiştirmek için tek bir nota seç.';return}
+ setReplace(!replaceMode);
+ if(replaceMode&&chordMode)toggleChordMode();
+ $('st').textContent=replaceMode?'Portede yeni perdeye dokun veya Solfej tuşlarına bas.':'Değiştirme kapatıldı.';
+}
+function replaceNote(d,a){
+ const e=ev[selIdx()[0]];if(!e)return;
+ snap();
+ if(e.r){delete e.r;e.d=d;e.a=a}
+ else{
+  const list=pitches(e).map(n=>({...n}));let k=0;
+  list.forEach((n,i)=>{if(Math.abs(n.d-d)<Math.abs(list[k].d-d))k=i});
+  list[k]={...list[k],d,a};
+  const u=list.filter((n,i)=>i===k||n.d!==d).sort((x,y)=>x.d-y.d);
+  e.d=u[0].d;e.a=u[0].a||0;
+  if(u.length>1)e.chord=u.slice(1).map(n=>({d:n.d,a:n.a||0}));else delete e.chord;
+ }
+ render();updateEditUI();previewNotes(e,.32);
+ $('st').textContent='Nota değiştirildi.';
+}
+function setAcc(a){
+ if(playing)return;
+ if(mut(e=>{if(!e.r){e.a=a;if(e.chord)e.chord=e.chord.map(n=>({...n,a}))}})){const e=ev[selIdx()[0]];if(!e.r)previewNotes(e,.32)}
+}
 function playFrom(){const ids=selIdx();play(ids.length?ids[0]:0)}
 function addRep(){
  const ids=selIdx();if(!ids.length){$('st').textContent='Önce tekrarlanacak ölçüleri seç.';return}
@@ -1455,13 +1484,13 @@ function ui(){
  seg('gd',DURS.map(([t,v])=>[t,v]),()=>dur,v=>{dur=v;if(sel.size)mut(e=>{e.u=v})});
  seg('ga',KS?[['Armür','k'],['♮',0],['♯',1],['♭',-1]]:[['♮',0],['♯',1],['♭',-1]],()=>acc,v=>{acc=v;if(sel.size&&!chordMode)mut(e=>{if(!e.r)e.a=v==='k'?keyAcc(e.d):v})});
  seg('gm',[['Nota',false],['Es',true]],()=>rest,v=>rest=v);
- seg('gi',[['Porte','staff'],['Solfej','sol']],()=>inp,v=>{inp=v;if(!chordMode)sel.clear();ui();render();info()});
+ seg('gi',[['Porte','staff'],['Solfej','sol']],()=>inp,v=>{inp=v;if(!chordMode&&!replaceMode)sel.clear();ui();render();info()});
  seg('go',[['2. oktav',2],['3. oktav',3],['4. oktav',4],['5. oktav',5]],()=>oct,v=>oct=v);
  const sol=inp==='sol';
  $('keys').hidden=!sol;$('go').hidden=!sol;$('gm').hidden=sol;
  svg.style.cursor=inp==='staff'?'crosshair':'pointer';
  const k=$('keys');k.innerHTML='';
- NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(playing)return;const dd=(oct-4)*7+i;if(chordMode)addChordTone(dd,accFor(dd));else addEv({d:dd,a:accFor(dd),u:dur})};k.appendChild(b)});
+ NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(playing)return;const dd=(oct-4)*7+i;if(replaceMode&&sel.size===1)replaceNote(dd,accFor(dd));else if(chordMode)addChordTone(dd,accFor(dd));else addEv({d:dd,a:accFor(dd),u:dur})};k.appendChild(b)});
  const rb=document.createElement('button');rb.textContent='Es';rb.onclick=()=>{if(!playing)addEv({r:1,u:dur,d:0,a:0})};k.appendChild(rb);
 }
 function confirmClear(){if(playing)return;
@@ -2116,6 +2145,13 @@ svg.addEventListener('click',ev2=>{
    render();info();return;
   }
  }
+ // Değiştirme modu: dokunulan perde seçili notanın yerine geçer.
+ if(replaceMode&&sel.size===1){
+  if(vy<y0-18||vy>y0+4*SP+22)return;
+  const st=Math.round((y0+4*SP-vy)/(SP/2)),d=Math.max(-16,Math.min(18,st+base()));
+  replaceNote(d,accFor(d));
+  return;
+ }
  // Akor modu: seçili olayın zamanını koruyarak yeni perdeyi aynı ana ekle/çıkar.
  if(chordMode){
   if(vy<y0-18||vy>y0+4*SP+22)return;
@@ -2406,7 +2442,7 @@ $('metroBpm').addEventListener('change',e=>{
  let v=Number(e.target.value);if(!Number.isFinite(v))v=120;
  v=Math.max(20,Math.min(300,Math.round(v)));e.target.value=String(v);
 });
-$('play').onclick=()=>play(0);
+$('play').onclick=()=>playFrom();
 $('undo').onclick=()=>{if(!playing&&hist.length){redo.push(stateStr());restoreKeepOct(hist.pop());render();$('st').textContent='Geri alındı.'}};
 $('redo').onclick=()=>{if(!playing&&redo.length){hist.push(stateStr());restoreKeepOct(redo.pop());render();$('st').textContent='İleri alındı.'}};
 $('clear').onclick=confirmClear;
@@ -2623,6 +2659,7 @@ function toggleChordMode(){
  const ids=selIdx(),ok=ids.length===1&&!ev[ids[0]]?.r;
  if(!ok){chordMode=false;$('chordModeBtn').setAttribute('aria-pressed','false');$('st').textContent='Önce tek bir normal nota seç.';return}
  chordMode=!chordMode;
+ if(chordMode)setReplace(false);
  $('chordModeBtn').setAttribute('aria-pressed',String(chordMode));
  $('chordModeBtn').textContent=chordMode?'Akor ekleme: Açık':'Aynı ana nota ekle';
  $('st').textContent=chordMode?'Portede başka bir perdeye dokun veya Solfej modunda nota tuşlarına bas. Nota aynı ana eklenecek.':'Akor ekleme kapatıldı.';
