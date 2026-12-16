@@ -1265,7 +1265,7 @@ function info(){
  updateEditUI();
 }
 function updateEditUI(){
- const ed=$('ed');if(!ed)return;
+ const ed=$('ed');if(!ed||expS)return;
  if(sel.size!==1&&replaceMode)setReplace(false);
  if(!sel.size){ed.hidden=true;chordMode=false;$('chordModeBtn').setAttribute('aria-pressed','false');$('chordModeBtn').textContent='Aynı ana nota ekle';return}
  ed.hidden=false;
@@ -1538,6 +1538,7 @@ function paintHot(){ // yalnızca önceki ve yeni notayı günceller
 function render(){
  const{o,n}=layout();let S=Math.ceil(n/PER);
  if(ghostOn){const old=ev;layers.forEach((l,k)=>{if(k===L)return;ev=l.ev;S=Math.max(S,Math.ceil(layout().n/PER))});ev=old}
+ if(expS)S=expS;
  pos=[];noteG=[];ghostG=[];
  svg.setAttribute('viewBox',`0 0 ${W} ${TOP+(S-1)*SYSH+SP*4+50}`);svg.innerHTML='';poC=null;
  pmS=S;if(pmOn){const a=pmVis(S)[0];vs0=Math.max(0,Math.min(a,S-PWIN));vs1=Math.min(S,vs0+PWIN)}else{cullE=false;const g=cullOff?null:edGeo(S);if(g){cullE=true;vs0=Math.max(0,g.a-1);vs1=Math.min(S,g.b+2);ec0=Math.max(0,g.c0-1);ec1=Math.min(PER-1,g.c1+1)}else{vs0=0;vs1=1e9}}
@@ -1546,7 +1547,7 @@ function render(){
   const y0=TOP+s*SYSH;
   for(let i=0;i<5;i++)el('line',{x1:10,x2:W-12,y1:y0+i*SP,y2:y0+i*SP,class:'stf','stroke-width':1});
   for(let k=0;k<=PER;k++){const last=k===PER;el('line',{x1:LM+k*MW-(last?1:0),x2:LM+k*MW-(last?1:0),y1:y0,y2:y0+4*SP,class:'stf','stroke-width':last?2.5:1})}
-  {const nm=ghostOn?S*PER:n;for(let k=0;k<PER;k++){const j=s*PER+k;if(j<nm){const t=el('text',{x:LM+k*MW+3,y:y0-6,'font-size':10,style:'fill:var(--muted)'});t.textContent=j+1}}}
+  {const nm=ghostOn||expS?S*PER:n;for(let k=0;k<PER;k++){const j=s*PER+k;if(j<nm&&(!expS||L===expTop)){const t=el('text',{x:LM+k*MW+3,y:y0-6,'font-size':10,style:'fill:var(--muted)'});t.textContent=j+1}}}
   if(layers[L].clef==='F')bassClef(y0);else{const c=el('text',{x:12,y:y0+SP*3.1,'font-size':46,class:'ink'});c.textContent='\u{1D11E}'}
   if(KS)keySig(y0);
   if(s===0){[String(TS[0]),String(TS[1])].forEach((t,i)=>{const x=el('text',{x:44+ksW(),y:y0+SP*(i?3.9:1.9),'font-size':17,'font-weight':700,class:'ink','text-anchor':'middle'});x.textContent=t})}
@@ -1694,24 +1695,90 @@ async function outFile(fn,bytes,type,label){
  }catch(e){if(e&&e.code==='declined'){$('st').textContent='İndirme iptal edildi.';return}}
  const r=saveBlob(fn,bytes,type);
  $('st').textContent=r==='share'?'Paylaşma menüsünden '+label+' dosyasını kaydet.':r==='open'?label+' yeni sekmede açıldı; oradan kaydedebilirsin.':label+' indirildi.'}
-function scoreCanvas(maxScale){
- return new Promise((res,rej)=>{
-  const sv=$('sc'),vb=sv.viewBox&&sv.viewBox.baseVal;
-  if(!vb||!vb.width||!hasNotes())return rej(new Error('Dışa aktarmak için önce nota ekle.'));
-  if(cullE){cullOff=1;render()}
-   const c=sv.cloneNode(true);
-   if(cullOff){cullOff=0;render()}
-  c.querySelectorAll('[style*="--accent"]').forEach(n=>n.remove());
-  c.setAttribute('xmlns',NS);c.setAttribute('width',vb.width);c.setAttribute('height',vb.height);c.removeAttribute('class');
-  c.setAttribute('style','--ink:#1B2430;--line:#8A94A3;--muted:#6B7686;--accent:#1B2430;--play:#1B2430;color-scheme:light');
-  const st=document.createElementNS(NS,'style');
-  st.textContent='.ink{fill:#1B2430}.stroke{stroke:#1B2430;fill:none}.stf{stroke:#8A94A3}text{font-family:Figtree,system-ui,sans-serif}';
-  c.insertBefore(st,c.firstChild);
-  const sc=Math.min(maxScale,Math.sqrt(12e6/(vb.width*vb.height))),w=Math.round(vb.width*sc),h=Math.round(vb.height*sc);
-  const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml;charset=utf-8'})),img=new Image();
-  img.onload=()=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(u);res({cv,sc,H:vb.height})};
-  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Görüntü oluşturulamadı.'))};
-  img.src=u})}
+// Dışa aktarma: notası olan tüm katmanlar alt alta, ortak vuruş hizasıyla çizilir (ekrandaki görünüm değişmez).
+const BR=20,xkey=b=>Math.round(b*1000);
+function exportColumns(list){
+ const MBv=MB(),ms={},old=ev;
+ list.forEach(k=>{ev=layers[k].ev;layout().o.forEach(p=>{const m=ms[p.m]=ms[p.m]||{on:new Map(),end:0,rs:false,re:false};
+  m.on.set(xkey(p.b),p.b);m.end=Math.max(m.end,p.b+p.e.u);if(p.b===0&&p.e.rs)m.rs=true;if(p.b+p.e.u>=MBv-1e-9&&p.e.re)m.re=true})});
+ ev=old;
+ const X={};
+ Object.entries(ms).forEach(([i,m])=>{
+  const on=[...m.on.values()].sort((a,b)=>a-b),w=on.map((b,j)=>10+((j+1<on.length?on[j+1]:m.end)-b)*22),tot=w.reduce((a,b)=>a+b,0);
+  const left=m.rs?32:14,room=MW-left-(m.re?30:14),k=m.end>=MBv-1e-9?room/tot:Math.min(room/tot,1.4);
+  let c=0;on.forEach((b,j)=>{X[i+':'+xkey(b)]=left+c+w[j]*k/2-14;c+=w[j]*k})});
+ return(m,b)=>X[m+':'+xkey(b)]||0}
+function layerSVG(c,vb,sc){
+ c.querySelectorAll('[style*="--accent"]').forEach(n=>n.remove());
+ c.setAttribute('xmlns',NS);c.setAttribute('viewBox',vb.join(' '));c.setAttribute('width',vb[2]*sc);c.setAttribute('height',vb[3]*sc);c.removeAttribute('class');
+ c.setAttribute('style','--ink:#1B2430;--line:#8A94A3;--muted:#6B7686;--accent:#1B2430;--play:#1B2430;color-scheme:light');
+ const st=document.createElementNS(NS,'style');
+ st.textContent='.ink{fill:#1B2430}.stroke{stroke:#1B2430;fill:none}.stf{stroke:#8A94A3}text{font-family:Figtree,system-ui,sans-serif}';
+ c.insertBefore(st,c.firstChild);
+ return new XMLSerializer().serializeToString(c)}
+const svgImg=str=>new Promise((res,rej)=>{
+ const u=URL.createObjectURL(new Blob([str],{type:'image/svg+xml;charset=utf-8'})),img=new Image();
+ img.onload=()=>{URL.revokeObjectURL(u);res(img)};
+ img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Görüntü oluşturulamadı.'))};
+ img.src=u});
+async function scoreSystems(maxScale){
+ if(!hasNotes())throw new Error('Dışa aktarmak için önce nota ekle.');
+ commit();
+ const list=layers.map((l,k)=>k).filter(k=>layers[k].ev.length);
+ const keep={L,ev,sel,cur,hot,ghostOn,SYSH,cullOff},GAP=300,PAD=120;
+ const clones=[],bands=[];let S=1,height=0;
+ try{
+  sel=new Set();cur=null;hot=-1;ghostOn=false;cullOff=1;SYSH=GAP;
+  list.forEach(k=>{ev=layers[k].ev;const o=layout().o;S=Math.max(S,Math.floor(o[o.length-1].m/PER)+1)});
+  expCol=exportColumns(list);expS=S;expTop=list[0];
+  list.forEach(k=>{
+   L=k;ev=layers[k].ev;render();
+   clones.push($('sc').cloneNode(true));
+   const{o}=layout(),bs=base(),band=Array.from({length:S},()=>({up:36,down:28}));
+   o.forEach(p=>{const b=band[Math.floor(p.m/PER)],e=p.e;
+    if(e.vs||e.tp)b.up=Math.max(b.up,48);
+    if(e.r)return;
+    pitches(e).forEach(n=>{const y=(n.d-bs)*SP/2,stem=e.u<4?34:6;
+     b.up=Math.max(b.up,y-4*SP+stem+8);b.down=Math.max(b.down,stem+8-y);
+     if(namesOn)b.down=Math.max(b.down,38,18-y)});
+    if(e.lyric)b.down=Math.max(b.down,32)});
+   bands.push(band)});
+  height=TOP+(S-1)*GAP+SP*4+50+PAD*2;
+ }finally{
+  expS=0;expCol=null;({L,ev,sel,cur,hot,ghostOn,SYSH,cullOff}=keep);render();
+ }
+ const multi=list.length>1,pad=multi?BR:0,width=W+pad;
+ const total=bands.reduce((a,band)=>a+band.reduce((c,b)=>c+b.up+4*SP+b.down,0),0);
+ const sc=Math.min(maxScale,Math.sqrt(12e6/(width*total)));
+ const imgs=await Promise.all(clones.map(c=>svgImg(layerSVG(c,[0,-PAD,W,height],sc))));
+ const tempo=+$('bpm').value,first=layers[list[0]].ev[0];
+ const systems=[];
+ for(let s=0;s<S;s++){
+  const head=s===0&&!first?.tp?26:0,tops=[];let h=head;
+  bands.forEach(band=>{tops.push(h+band[s].up);h+=band[s].up+4*SP+band[s].down});
+  const cv=document.createElement('canvas');cv.width=Math.round(width*sc);cv.height=Math.round(h*sc);
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  bands.forEach((band,i)=>{const b=band[s],src=PAD+TOP+s*GAP-b.up,len=b.up+4*SP+b.down;
+   x.drawImage(imgs[i],0,src*sc,W*sc,len*sc,pad*sc,(tops[i]-b.up)*sc,W*sc,len*sc)});
+  x.scale(sc,sc);
+  if(head){x.fillStyle='#586273';x.font='700 13px Figtree,system-ui,sans-serif';x.fillText('\u2669 = '+tempo,pad+12,16)}
+  if(multi){
+   const y1=tops[0],y2=tops[tops.length-1]+4*SP,mid=(y1+y2)/2,q=(y2-y1)/4,X=pad+10;
+   x.strokeStyle='#8A94A3';
+   for(let k=-1;k<=PER;k++){const px=k<0?X:pad+LM+k*MW-(k===PER?1:0);x.lineWidth=k===PER?2.5:1;
+    for(let i=0;i<tops.length-1;i++){x.beginPath();x.moveTo(px,tops[i]+4*SP);x.lineTo(px,tops[i+1]);x.stroke()}
+    if(k<0){x.beginPath();x.moveTo(px,y1);x.lineTo(px,y2);x.stroke()}}
+   // süslü parantez
+   x.fillStyle='#1B2430';x.beginPath();x.moveTo(X-4,y1);
+   x.bezierCurveTo(X-22,y1+q*.8,X-2,mid-q*.8,X-18,mid);
+   x.bezierCurveTo(X-2,mid+q*.8,X-22,y2-q*.8,X-4,y2);
+   x.bezierCurveTo(X-16,y2-q*.9,X+3,mid+q*.7,X-18,mid);
+   x.bezierCurveTo(X+3,mid-q*.7,X-16,y1+q*.9,X-4,y1);x.fill()}
+  systems.push(cv)}
+ return{systems,sc}}
+function stackCanvas(list){
+ const out=document.createElement('canvas');out.width=list[0].width;out.height=list.reduce((a,c)=>a+c.height,0);
+ const x=out.getContext('2d');let y=0;list.forEach(c=>{x.drawImage(c,0,y);y+=c.height});return out}
 function exportHeader(cv,sc){
  const title=($('pieceTitle').value||'').trim(),composer=($('composer').value||'').trim();
  if(!title&&!composer)return cv;
@@ -1723,7 +1790,7 @@ function exportHeader(cv,sc){
  x.drawImage(cv,0,h);return out;
 }
 async function exportPNG(){
- try{const{cv,sc}=await scoreCanvas(2),out=exportHeader(cv,sc);await outFile(nmSafe()+'.png',await cvBytes(out,'image/png'),'image/png','PNG')}
+ try{const{systems,sc}=await scoreSystems(2),out=exportHeader(stackCanvas(systems),sc);await outFile(nmSafe()+'.png',await cvBytes(out,'image/png'),'image/png','PNG')}
  catch(e){$('st').textContent=e&&e.message||'PNG oluşturulamadı.'}}
 function mkPdf(imgs){
  const PW=595,PH=842,M=28,te=new TextEncoder(),parts=[],off=[];let len=0;
@@ -1745,12 +1812,12 @@ function mkPdf(imgs){
  return new Blob(parts,{type:'application/pdf'})}
 async function exportPDF(){
  try{
-  const{cv,sc,H}=await scoreCanvas(2.5),per=8,S=Math.max(1,Math.round((H-TOP-SP*4-50)/SYSH)+1),np=Math.ceil(S/per),imgs=[];
-  for(let k=0;k<np;k++){ // sayfa kesimleri sistem (porte satırı) sınırlarında
-   const y0=k?TOP+k*per*SYSH-45:0,y1=k===np-1?H:TOP+(k+1)*per*SYSH-45,sy=Math.round(y0*sc),sh=Math.max(1,Math.round(y1*sc)-sy);
-   const pc=document.createElement('canvas');pc.width=cv.width;pc.height=sh;
-   const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,sh);x.drawImage(cv,0,sy,cv.width,sh,0,0,cv.width,sh);
-   const pageCanvas=k===0?exportHeader(pc,sc):pc;
+  const{systems,sc}=await scoreSystems(2.5),imgs=[],pages=[];
+  const maxH=systems[0].width*(842-56)/(595-56);let page=[],used=58*sc; // ilk sayfada başlık payı
+  systems.forEach(c=>{if(page.length&&used+c.height>maxH){pages.push(page);page=[];used=0}page.push(c);used+=c.height});
+  pages.push(page);
+  for(let k=0;k<pages.length;k++){ // sayfa kesimleri sistem sınırlarında
+   const pc=stackCanvas(pages[k]),pageCanvas=k===0?exportHeader(pc,sc):pc;
    imgs.push({jpg:await cvBytes(pageCanvas,'image/jpeg',.92),w:pageCanvas.width,h:pageCanvas.height})}
   await outFile(nmSafe()+'.pdf',new Uint8Array(await mkPdf(imgs).arrayBuffer()),'application/pdf','PDF')
  }catch(e){$('st').textContent=e&&e.message||'PDF oluşturulamadı.'}}
@@ -1993,6 +2060,7 @@ async function exportPDF(){
 
 
 let TS=[4,4];const TSL=[[2,2],[3,2],[4,2],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[7,4],[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[9,8],[10,8],[11,8],[12,8],[15,8]],MB=()=>TS[0]*4/TS[1],tsOk=t=>Array.isArray(t)&&TSL.some(x=>x[0]===+t[0]&&x[1]===+t[1]),tsTxt=t=>t[0]+'/'+t[1];
+let expS=0,expCol=null,expTop=0; // yalnızca PDF/PNG çizimi sırasında dolu
 const SP=10,MW=190,PER=4,TOP=60;let LM=58,W=LM+MW*PER+12,SYSH=130; // LM/W armüre göre genişler (setKS)
 const NAMES=['Do','Re','Mi','Fa','Sol','La','Si'],SEMI=[0,2,4,5,7,9,11];
 /* --- Armür (tonalite): KS=+1…+7 diyez, −1…−7 bemol. Notalar mutlak perde (d,a) saklar; armür yalnızca gösterimi ve girişteki varsayılan aksidanı belirler. --- */
@@ -2636,6 +2704,7 @@ function layout(){const MBv=MB();let m=0,b=0;const o=ev.map(e=>{if(b+e.u>MBv+1e-
   const f0=a[0],l0=a[a.length-1],full=bt>=MBv-1e-9,X1=14+f0.dx,XL=14+l0.dx,rsB=f0.b===0&&f0.e.rs,reB=full&&l0.e.re;
   if(rsB||reB){const T1=rsB?f0.g:X1,TL=reB?MW-l0.g:XL;
    a.forEach(p=>{const X=14+p.dx;p.dx=(full?(XL-X1>1e-6?T1+(X-X1)*(TL-T1)/(XL-X1):(rsB&&reB?(T1+TL)/2:rsB?T1:TL)):X+(T1-X1))-14})}});
+ if(expCol)o.forEach(p=>p.dx=expCol(p.m,p.b));
  return{o,n:Math.max(m+1,1)}}
 function label(e){if(e.r)return 'Es';return NAMES[((e.d%7)+7)%7]+(4+Math.floor(e.d/7))+(e.a>0?'♯':e.a<0?'♭':'')}
 function addChordTone(d,a){
