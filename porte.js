@@ -192,27 +192,65 @@ function violin(m,len,t,vel,dest){
   lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(end);
  }
 }
+// ---- Piyano motoru: her perde bir kez hesaplanır, sonra önbellekten çalınır ----
+// Modellenenler: tel sertliği (hafif uyumsuz harmonikler), çekicin vurduğu nokta,
+// tizlerin daha çabuk sönmesi, hafif akortsuz çift tel (vuruntu + iki aşamalı sönüm), çekiç sesi.
+const PIANO_SR=22050,pianoCache=new Map();
+function pianoData(f){
+ const sr=PIANO_SR,m=69+12*Math.log2(f/440);
+ const tau=Math.max(.3,Math.min(3.2,1.6*Math.pow(220/f,.5))); // temel sesin sönüm süresi
+ const n=Math.floor(sr*Math.min(6,Math.max(1.5,tau*3.5))),d=new Float32Array(n);
+ const B=.00012*Math.pow(2,(m-36)/18),fc=Math.max(900,Math.min(3200,700+f*4));
+ for(let h=1;h<=48;h++){
+  const fh=h*f*Math.sqrt(1+B*h*h);if(fh>sr*.45)break;
+  // 1/8 noktasından vuruş, yumuşak keçe çekiç, pes uçta zayıf kalan ses tahtası
+  const amp=(.08+Math.abs(Math.sin(Math.PI*h/8)))/Math.pow(h,.85)/(1+(fh/fc)**2)*(fh*fh/(fh*fh+110*110));
+  if(amp<.0008)continue;
+  const th=tau/(1+Math.pow(fh/1500,1.3)+.07*(h-1));
+  for(const [cents,a,k] of [[-.7,.62,.45],[.8,.38,1.7]]){
+   const w=2*Math.PI*fh*Math.pow(2,cents/1200)/sr,c=2*Math.cos(w),r=Math.exp(-1/(th*k*sr));
+   const len=Math.min(n,Math.ceil(th*k*sr*7)),ph=h*h*.7; // faz dağıtımı: sert tepe oluşmasın
+   let y1=Math.sin(ph-w),y2=Math.sin(ph-2*w),e=amp*a;
+   for(let i=0;i<len;i++){const y=c*y1-y2;y2=y1;y1=y;d[i]+=y*e;e*=r}
+  }
+ }
+ // Ses yüksekliğini perdeler arasında dengele (tepe değil, ilk 0,3 sn'nin ortalaması)
+ let sq=0;const q=Math.min(n,Math.floor(sr*.3));for(let i=0;i<q;i++)sq+=d[i]*d[i];
+ const g=.2/(Math.sqrt(sq/q)||1);for(let i=0;i<n;i++)d[i]*=g;
+ let lp=0;const nk=Math.min(.6,.08+f/3000);
+ for(let i=0;i<sr*.03;i++){lp+=nk*(Math.random()*2-1-lp);d[i]+=lp*.18*Math.exp(-i/(sr*.006))}
+ const at=Math.floor(sr*.003),fo=Math.floor(sr*.08);
+ for(let i=0;i<at;i++)d[i]*=i/at;
+ for(let i=0;i<fo;i++)d[n-1-i]*=i/fo;
+ let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(d[i]));
+ if(mx>1)for(let i=0;i<n;i++)d[i]/=mx;
+ return d;
+}
+function pianoBuf(f){
+ const key=Math.round(f*20);let b=pianoCache.get(key);
+ if(!b){const d=pianoData(f);b=ctx.createBuffer(1,d.length,PIANO_SR);b.getChannelData(0).set(d);pianoCache.set(key,b)}
+ return b;
+}
+// Çalmadan önce eksik perdeleri hazırla; arada arayüze nefes aldır.
+async function pianoWarm(ms){
+ let t0=performance.now();
+ for(const m of new Set(ms)){pianoBuf(freq(m));if(performance.now()-t0>40){await new Promise(r=>setTimeout(r));t0=performance.now()}}
+}
+function piano(m,len,t,vel,dest){
+ const f=freq(m),src=ctx.createBufferSource(),g=ctx.createGain(),rel=Math.max(.05,Math.min(.12,.09*Math.sqrt(220/f)));
+ src.buffer=pianoBuf(f);
+ g.gain.setValueAtTime(.62*vel,t);
+ g.gain.setTargetAtTime(0,t+len,rel); // susturucu keçe
+ src.connect(g);g.connect(dest);src.start(t);src.stop(t+len+rel*7);
+}
 function voice(m,len,t,vel,dest,prof,cs){
  // cs: aynı anda çalan nota sayısı. Gitar akorunda her sesin payı 1/√cs: toplam seviye sabit kalır, bus sıkıştırıcısı pompalamaz.
  if(prof==='guitar'||prof==='bass')return pluck(m,len,t,prof==='guitar'&&cs>1?vel/Math.sqrt(cs):vel,dest,prof==='bass');
  if(prof==='bassflute')return bassFlute(m,len,t,vel,dest);
  if(prof==='stylophone')return stylophone(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
  if(prof==='violin')return violin(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
- const pn=prof==='piano',f=freq(m);
- if(pn){
-  // Pes piyano notalarında telefon/hoparlörlerin düşük frekans hassasiyetini
-  // dengelemek için yalnızca genlik telafisi uygula; perde ve harmonik yapı değişmez.
-  const lowComp=Math.min(1.9,Math.max(1,Math.pow(220/Math.max(55,f),.5)));
-  const pk=Math.min(.92,.5*vel*lowComp),tau=Math.max(.18,1-f/1800),att=.006,sus=.22,rel=.1,end=t+len+rel*8;
-  const out=ctx.createGain(),o=ctx.createOscillator();
-  out.gain.setValueAtTime(0,t);
-  out.gain.linearRampToValueAtTime(pk,t+att);
-  out.gain.setTargetAtTime(pk*sus,t+att,tau);
-  out.gain.setTargetAtTime(0,t+len,rel);
-  o.setPeriodicWave(getWave('piano'));o.frequency.value=f;
-  o.connect(out);out.connect(dest);o.start(t);o.stop(end);
-  return;
- }
+ if(prof==='piano')return piano(m,len,t,cs>1?vel/Math.pow(cs,.35):vel,dest);
+ const f=freq(m);
  // FLÜT — sıcak, nefesli, tepeye yakın sustain
  // Gerçek flüt C4'ün (~262 Hz) altına inemez: daha pest notalar oktav yukarı katlanır
  const fl=(()=>{let x=f;while(x<261)x*=2;return x})();
@@ -291,15 +329,29 @@ function mkTM(b0,k){
  sg.push({b,s,bp});
  const sI=x=>{let i=sg.length-1;while(i>0&&x<sg[i].b-1e-9)i--;return i},tI=t=>{let i=sg.length-1;while(i>0&&t<sg[i].s-1e-9)i--;return i};
  return{sec:x=>{const g=sg[sI(x)];return g.s+(x-g.b)*60/g.bp},beat:t=>{const g=sg[tI(t)];return g.b+(t-g.s)*g.bp/60},bpmAt:x=>sg[sI(x)].bp}}
+// Ses motoru (özellikle Bluetooth kulaklıkta) ilk açılışta geç uyanır. Saati gerçekten akmaya
+// başlamadan çalarsak ses geriden gelir ama görüntü gelmez; kulaklık gecikmesi boşa gider.
+let ctxWarm=false,playStarting=false;
+async function audioReady(){
+ ctx=ctx||mkCtx();getBus();
+ if(ctx.state!=='running'){ctxWarm=false;try{await ctx.resume()}catch(e){}}
+ if(ctxWarm)return;
+ const c0=ctx.currentTime,p0=performance.now();
+ while(ctx.currentTime-c0<.3&&performance.now()-p0<1500)await new Promise(r=>setTimeout(r,20));
+ ctxWarm=ctx.currentTime-c0>=.3;
+}
+// Kulaklık modu açıksa ses motorunu ilk dokunuşta uyandır ki Çal'a basınca beklemesin.
+for(const t of['pointerdown','keydown'])document.addEventListener(t,()=>{if(prompterState.audioLatency>0&&!ctxWarm)audioReady().catch(()=>{})},true);
 async function play(st,T){
+ if(playStarting)return;
  if(ksBusy){ksCancel=true;return}
  if(playing){stopPlay();return}
  commit();
  if(!layers.some(l=>l.ev.length))return;
- ctx=ctx||mkCtx();
- if(ctx.state==='suspended')await ctx.resume();
- getBus();
+ playStarting=true;try{await audioReady()}finally{playStarting=false}
  const spb=60/+$('bpm').value,tm=mkTM(+$('bpm').value,1),tls=layers.map(l=>timeline(l.ev));
+ {const pm=[];tls.forEach((tl,k)=>{if(voiceProfileForLayer(k)==='piano')tl.forEach(x=>{if(!x.e.r)pm.push(...midis(x.e))})});
+  playStarting=true;try{await pianoWarm(pm)}finally{playStarting=false}}
  {const gm=[];tls.forEach((tl,k)=>{if(voiceProfileForLayer(k)==='guitar')tl.forEach(x=>{if(!x.e.r)gm.push(...midis(x.e))})});
   if(ksMissing(gm)>2){
    ksBusy=true;ksCancel=false;const b0=$('play').textContent;$('play').textContent='Hazırlanıyor…';
@@ -2174,7 +2226,7 @@ let bus=null;
 
 
 
-const HARMONICS={flute:[1,.22,.09,.035,.012,.004],piano:[1,.62,.42,.30,.20,.13,.08,.05,.03],bass:[.7,1,.9,.6,.4,.25,.15,.08],bassflute:[1,.30,.08,.03,.012]},waves={};
+const HARMONICS={flute:[1,.22,.09,.035,.012,.004],bass:[.7,1,.9,.6,.4,.25,.15,.08],bassflute:[1,.30,.08,.03,.012]},waves={};
 
 let noiseBuf=null,mNode=null;
 
