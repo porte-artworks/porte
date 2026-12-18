@@ -342,6 +342,68 @@ async function audioReady(){
 }
 // Kulaklık modu açıksa ses motorunu ilk dokunuşta uyandır ki Çal'a basınca beklemesin.
 for(const t of['pointerdown','keydown'])document.addEventListener(t,()=>{if(prompterState.audioLatency>0&&!ctxWarm)audioReady().catch(()=>{})},true);
+// ---- Bildirim paneli / kilit ekranı oynatma kontrolü (Media Session) ----
+// Tarayıcılar yalnızca <audio>/<video> öğesi çalarken bildirim gösterir; Web Audio tek başına yetmez.
+// Bu yüzden oynatma sürerken duyulmayan, döngüdeki bir ses öğesi çalıyoruz.
+let mPos=0,mEl=null,mTick=0,mHand=false,mSeekA=null,mSeekD=0,mSeekT=0;
+const MS='mediaSession' in navigator&&typeof MediaMetadata!=='undefined';
+function mediaEl(){
+ if(mEl)return mEl;
+ const sr=8000,n=sr*10,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i+=2)b.setInt16(44+i*2,1,true); // 1 LSB: duyulmaz ama tamamen "boş" da değil
+ mEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));mEl.loop=true;return mEl;
+}
+const mediaTitle=()=>(($('nm')&&$('nm').value)||($('pieceTitle')&&$('pieceTitle').value)||'').trim()||'Adsız partisyon';
+function mediaSync(){ // bildirimdeki ilerleme çubuğu
+ if(!MS||!mEl)return;
+ try{
+  const tm=mkTM(+$('bpm').value||120,1),dur=Math.max(1,tm.sec(totB())),pos=Math.max(0,Math.min(dur,tm.sec(playing?curPos():mPos)));
+  navigator.mediaSession.setPositionState({duration:dur,playbackRate:1,position:pos});
+ }catch(e){}
+}
+function mediaHandlers(){
+ if(mHand)return;mHand=true;
+ const ms=navigator.mediaSession,set=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+ set('play',()=>{if(!playing){if(mPos>=totB()-1e-6)mPos=0;play(null,mPos)}});
+ set('pause',()=>{if(playing){pPos=curPos();stopPlay();hotAt(pPos)}});
+ set('stop',()=>{if(playing)stopPlay();pPos=mPos=0;hotAt(0);mediaOff();try{ms.playbackState='none'}catch(e){}});
+ set('seekbackward',d=>mediaSeek(-((d&&d.seekOffset)||5)));
+ set('seekforward',d=>mediaSeek((d&&d.seekOffset)||5));
+ set('seekto',d=>{if(d&&d.seekTime!=null)mediaSeek(d.seekTime,true)});
+}
+function mediaOn(){
+ if(!MS)return;
+ try{
+  const ms=navigator.mediaSession,ic=document.querySelector('link[rel="apple-touch-icon"]');
+  ms.metadata=new MediaMetadata({title:mediaTitle(),artist:'Porte',album:'',artwork:ic&&ic.href?[{src:ic.href,sizes:'180x180',type:'image/png'}]:[]});
+  mediaHandlers();
+  const p=mediaEl().play();if(p&&p.catch)p.catch(()=>{});
+  ms.playbackState='playing';
+ }catch(e){}
+ mediaSync();clearInterval(mTick);mTick=setInterval(mediaSync,5000);
+}
+function mediaOff(){
+ if(!MS||!mEl)return;
+ clearInterval(mTick);
+ try{mEl.pause();navigator.mediaSession.playbackState='paused'}catch(e){}
+ mediaSync();
+}
+// 5 sn ileri/geri ve çubuğu sürükleme: hızlı art arda basışlar tek atlamada birleşir.
+function mediaSeek(v,abs){
+ if(abs){mSeekA=v;mSeekD=0}else mSeekD+=v;
+ clearTimeout(mSeekT);
+ mSeekT=setTimeout(()=>{
+  const tm=mkTM(+$('bpm').value||120,1),tot=tm.sec(totB()),base=mSeekA!=null?mSeekA:tm.sec(playing?curPos():mPos);
+  const sec=Math.max(0,Math.min(Math.max(0,tot-.1),base+mSeekD)),b=tm.beat(sec);mSeekA=null;mSeekD=0;
+  if(playing){stopPlay();play(null,b)}else{mPos=pPos=b;hotAt(b);mediaSync()}
+ },120);
+}
+// iOS ses öğesini yalnızca dokunuşla başlatır: ilk dokunuşta açıp hemen durdur.
+if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+ const un=()=>{document.removeEventListener('pointerdown',un,true);try{const e=mediaEl(),p=e.play();if(p&&p.then)p.then(()=>{if(!playing)e.pause()}).catch(()=>{})}catch(x){}};
+ document.addEventListener('pointerdown',un,true);
+}
 async function play(st,T){
  if(playStarting)return;
  if(ksBusy){ksCancel=true;return}
@@ -360,7 +422,7 @@ async function play(st,T){
    if(!ok){ksCancel=false;return}
   }}
  const f=st?tls[L].find(x=>x.i===st):null,T0=T!=null?T:f?f.t:0;pSpb=spb;pTM=tm;pB=T0;pS=ctx.currentTime;
- playing=true;$('play').textContent='Durdur';pmIco();
+ playing=true;$('play').textContent='Durdur';pmIco();mediaOn();
  outNode=ctx.createGain();outNode.connect(getBus());mNode=ctx.createGain();mNode.connect(getDry());
  const both=!!ctx.createStereoPanner&&layers.every(l=>l.ev.length);
  lgs=layers.map((l,k)=>{const g=ctx.createGain();g.gain.value=(l.vol??100)/100;if(both){const pn=ctx.createStereoPanner();pn.pan.value=k?.18:-.18;g.connect(pn);pn.connect(outNode)}else g.connect(outNode);return g});
@@ -377,13 +439,13 @@ async function play(st,T){
   for(let w=0;w<=end+1e-6;w+=step)q.push({w,click:true});
  }
  q.sort((a,b)=>a.w-b.w);let qi=0;
- const pump=()=>{if(!playing)return;const el=ctx.currentTime-pS;while(qi<q.length&&q[qi].w<=el+.8){const n=q[qi++];if(n.w<el-.08)continue;if(n.click)metroClick(Math.max(0,n.w-el));else beep(n.m,n.l,Math.max(0,n.w-el),n.k,n.cs)}};
+ const pump=()=>{if(!playing)return;const el=ctx.currentTime-pS;while(qi<q.length&&q[qi].w<=el+(document.hidden?4:.8)){const n=q[qi++];if(n.w<el-.08)continue;if(n.click)metroClick(Math.max(0,n.w-el));else beep(n.m,n.l,Math.max(0,n.w-el),n.k,n.cs)}};
  pump();timers.push(setInterval(pump,150));
  timers.push(setTimeout(endPlay,end*1000+450));
 }
-function stopPlay(){timers.forEach(clearTimeout);timers=[];const o=outNode,m=mNode;try{if(o&&ctx){o.gain.cancelScheduledValues(ctx.currentTime);o.gain.setTargetAtTime(0,ctx.currentTime,.015)}}catch(e){}setTimeout(()=>{try{o&&o.disconnect()}catch(e){}try{m&&m.disconnect()}catch(e){}},220);outNode=null;mNode=null;playing=false;hot=-1;hotG=[];$('play').textContent='Çal';pmIco();render()}
+function stopPlay(){if(playing){try{mPos=curPos()}catch(e){}}timers.forEach(clearTimeout);timers=[];const o=outNode,m=mNode;try{if(o&&ctx){o.gain.cancelScheduledValues(ctx.currentTime);o.gain.setTargetAtTime(0,ctx.currentTime,.015)}}catch(e){}setTimeout(()=>{try{o&&o.disconnect()}catch(e){}try{m&&m.disconnect()}catch(e){}},220);outNode=null;mNode=null;playing=false;hot=-1;hotG=[];$('play').textContent='Çal';pmIco();mediaOff();render()}
 function totB(){return Math.max(0,...layers.map(l=>{const t=timeline(l.ev),x=t[t.length-1];return x?x.t+x.e.u:0}))}
-function endPlay(){stopPlay();pPos=0;if(pmOn){hotAt(0);ctl(true)}}
+function endPlay(){stopPlay();pPos=0;mPos=0;mediaSync();if(pmOn){hotAt(0);ctl(true)}}
 function hotAt(p){hot=-1;hotG=[];layers.forEach((l,k)=>{const x=timeline(l.ev).find(x=>p>=x.t-1e-9&&p<x.t+x.e.u-1e-9);if(x){if(k===L)hot=x.i;else hotG[k]=x.i}});render();follow()}
 function follow(){
  if(!pmOn||hot<0||!pos[hot])return;
