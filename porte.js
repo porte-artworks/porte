@@ -244,10 +244,24 @@ function piano(m,len,t,vel,dest){
  src.connect(g);g.connect(dest);src.start(t);src.stop(t+len+rel*7);
 }
 // ---- Elektro gitar: tel (Karplus-Strong) → manyetik mikrofon → lambalı amfi → hoparlör dolabı ----
-// Her perde bir kez hesaplanıp önbelleğe alınır (piyanodaki gibi). Amfi doygunluğu tampona işlendiği için
+// Her (tip, perde) çifti bir kez hesaplanıp önbelleğe alınır (piyanodaki gibi). Amfi doygunluğu tampona işlendiği için
 // nota söndükçe ses kendiliğinden temizlenir; gerçek amfideki "vuruş şiddetine duyarlı" his budur.
-// Ayar düğmeleri: EG_DRIVE (1 ≈ temiz, 3 ≈ hafif kırık, 8+ ≈ sert distorsiyon), EG_BRIGHT (dolap parlaklığı, Hz).
-const EG_SR=44100,EG_DRIVE=3.2,EG_BRIGHT=4800,egCache=new Map();
+// Tipleri tek yerden ayarlamak için aşağıdaki tabloyu değiştir:
+//  T: sustain çarpanı · dur: en uzun tampon (sn) · b: tel parlaklığı (küçük = daha parlak) · pp: vuruş/mikrofon konumu
+//  pk: mikrofon rezonansı [Hz, Q, dB] · plp: mikrofon üst kesimi · pre: amfi öncesi pes kesim (sıkı distorsiyon için)
+//  drive/bias: amfi doygunluğu (1 ≈ temiz, 3 ≈ hafif kırık, 20+ ≈ sert) · g2: ikinci doygunluk katı (isteğe bağlı)
+//  cab: dolap orta/pes ayarları [Hz, Q, dB] · hp/lp: dolap kesimleri · rel: tuş bırakınca sönme · lvl: seviye
+const EG_SR=44100,egCache=new Map();
+const EGP={
+ clean:     {T:1,   dur:3.6,b:.40,pp:.10,pk:[3000,1.2,2],plp:8000,pre:0,  drive:.8, bias:.03,cab:[[160,1,1],[2200,1,1.5]],            hp:80, lp:7000,rel:.14,lvl:.55,prog:27},
+ crunch:    {T:1,   dur:3.6,b:.42,pp:.11,pk:[2800,1.3,4],plp:6500,pre:0,  drive:3.2,bias:.12,cab:[[140,1,2],[1800,1,3]],              hp:85, lp:4800,rel:.14,lvl:.50,prog:29},
+ overdrive: {T:1.2, dur:3.8,b:.43,pp:.11,pk:[2500,1.3,5],plp:6000,pre:90, drive:7,  bias:.15,cab:[[150,1,2],[1500,1,4]],              hp:85, lp:4600,rel:.14,lvl:.49,prog:29},
+ distortion:{T:1.6, dur:3.8,b:.44,pp:.10,pk:[2800,1.3,3],plp:6000,pre:140,drive:20, bias:.20,g2:2.5,cab:[[120,1,3],[900,1,-2],[2500,1,3]],hp:100,lp:4200,rel:.10,lvl:.45,prog:30},
+ fuzz:      {T:1.9, dur:3.8,b:.45,pp:.12,pk:[2200,1,2],  plp:5000,pre:180,drive:45, bias:.35,g2:6,  cab:[[1200,1,3]],                       hp:100,lp:3600,rel:.09,lvl:.42,prog:30},
+ jazz:      {T:1,   dur:3.6,b:.50,pp:.17,pk:[1800,1,2],  plp:3800,pre:0,  drive:.8, bias:.02,cab:[[220,1,3],[1200,1,1]],               hp:70, lp:3600,rel:.17,lvl:.50,prog:26},
+ muted:     {T:.22, dur:1.4,b:.50,pp:.12,pk:[2000,1,2],  plp:4500,pre:0,  drive:2.6,bias:.10,cab:[[160,1,3],[1000,1,2]],               hp:90, lp:3000,rel:.05,lvl:.55,prog:28}
+};
+const egTypeOf=()=>{const t=layers[0]&&layers[0].egt;return EGP[t]?t:'crunch'};
 const isGtr=p=>p==='guitar'||p==='eguitar';
 const egFold=m=>{let f=freq(m);while(f<75)f*=2;return f};
 function egBq(type,f,q,sr,g){ // RBJ biquad: [b0,b1,b2,a1,a2]
@@ -257,14 +271,14 @@ function egBq(type,f,q,sr,g){ // RBJ biquad: [b0,b1,b2,a1,a2]
  return[b0/a0,b1/a0,b2/a0,a1/a0,a2/a0];
 }
 function egRun(d,k){let x1=0,x2=0,y1=0,y2=0;const[b0,b1,b2,a1,a2]=k;for(let i=0;i<d.length;i++){const x=d[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;d[i]=y}}
-function egData(f){
- const sr=EG_SR,T=Math.max(2.6,Math.min(5,5.6-f/350)),n=Math.floor(sr*Math.min(3.6,T*.9+.3)),d=new Float32Array(n);
+function egData(f,type){
+ const q0=EGP[type]||EGP.crunch,sr=EG_SR,T=Math.max(2.6,Math.min(5,5.6-f/350))*q0.T,n=Math.floor(sr*Math.min(q0.dur,T*.9+.3)),d=new Float32Array(n);
  // 1) Tel: gürültü darbesiyle uyarılan gecikme hattı. b<0,5: üst sesler daha uzun yaşar (çelik tel)
- const b=.42,P=sr/f,N=Math.max(2,Math.floor(P-b-.1)),dl=P-N-b,C=(1-dl)/(1+dl),rho=Math.min(.99985,Math.pow(.001,1/(f*T)));
+ const b=q0.b,P=sr/f,N=Math.max(2,Math.floor(P-b-.1)),dl=P-N-b,C=(1-dl)/(1+dl),rho=Math.min(.99985,Math.pow(.001,1/(f*T)));
  const buf=new Float32Array(N);let x=0,mean=0;
  for(let i=0;i<N;i++){const r=Math.random()*2-1;x=x*.45+r*.55;buf[i]=x;mean+=x}
  mean/=N;for(let i=0;i<N;i++)buf[i]-=mean;
- const pp=Math.max(1,Math.floor(N*.11)); // tel üzerindeki vuruş noktası: bazı harmonikleri söndürür
+ const pp=Math.max(1,Math.floor(N*q0.pp)); // tel üzerindeki vuruş noktası: bazı harmonikleri söndürür
  for(let i=N-1;i>=pp;i--)buf[i]-=buf[i-pp]*.9;
  let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(buf[i]));for(let i=0;i<N;i++)buf[i]/=mx||1;
  let idx=0,apX=0,apY=0,prev=0;
@@ -272,20 +286,22 @@ function egData(f){
   const s0=buf[idx],nx=buf[idx+1<N?idx+1:0],a=(s0*(1-b)+nx*b)*rho,y=C*(a-apY)+apX;
   apX=a;apY=y;buf[idx]=y;d[i]=s0-.35*prev;prev=s0;idx=idx+1<N?idx+1:0;
  }
- // 2) Mikrofon: rezonans tepesi + üst kesim
- egRun(d,egBq('peak',2800,1.3,sr,4));egRun(d,egBq('lp',6500,.7,sr));
- // 3) Amfi girişi: ilk 60 ms'nin tepesini 1'e getir, sonra sür. Asimetrik tanh çift harmonik ekler (lamba sıcaklığı).
+ // 2) Mikrofon: rezonans tepesi + üst kesim; yüksek kazançlı amfilerde girişte pes kesim (sıkı, çamursuz vuruş)
+ egRun(d,egBq('peak',q0.pk[0],q0.pk[1],sr,q0.pk[2]));egRun(d,egBq('lp',q0.plp,.7,sr));
+ if(q0.pre)egRun(d,egBq('hp',q0.pre,.7,sr));
+ // 3) Amfi: ilk 60 ms'nin tepesini 1'e getir, sonra sür. Asimetrik tanh çift harmonik ekler (lamba sıcaklığı).
  mx=0;for(let i=0;i<Math.min(n,sr*.06);i++)mx=Math.max(mx,Math.abs(d[i]));
- const pre=EG_DRIVE/(mx||1),bias=.12,off=Math.tanh(bias);
+ const pre=q0.drive/(mx||1),bias=q0.bias,off=Math.tanh(bias),g2=q0.g2||0;
+ const sh=v=>{let y=Math.tanh(pre*v+bias)-off;if(g2)y=Math.tanh(g2*y+.05)-.04996;return y};
  // 2x aşırı örnekleme: doygunluğun ürettiği yüksek harmonikler alçak seslere katlanmasın
  const u=new Float32Array(n*2);
- for(let i=0;i<n;i++){const a0=d[i],a1=i+1<n?d[i+1]:0;u[2*i]=Math.tanh(pre*a0+bias)-off;u[2*i+1]=Math.tanh(pre*(a0+a1)/2+bias)-off}
+ for(let i=0;i<n;i++){const a0=d[i],a1=i+1<n?d[i+1]:0;u[2*i]=sh(a0);u[2*i+1]=sh((a0+a1)/2)}
  const sr2=sr*2;egRun(u,egBq('lp',14000,.7,sr2));egRun(u,egBq('lp',14000,.7,sr2));
  for(let i=0;i<n;i++)d[i]=u[2*i];
- // 4) Hoparlör dolabı: pes/tiz kesim, orta vurgu
- egRun(d,egBq('hp',85,.7,sr));egRun(d,egBq('peak',140,1,sr,2));egRun(d,egBq('peak',1800,1,sr,3));
- egRun(d,egBq('lp',EG_BRIGHT,.8,sr));egRun(d,egBq('lp',EG_BRIGHT,.8,sr));
- // 5) Seviyeyi perdeler arasında eşitle (ilk 0,3 sn ortalaması), uçları yumuşat
+ // 4) Hoparlör dolabı
+ egRun(d,egBq('hp',q0.hp,.7,sr));for(const[fc,q,g]of q0.cab)egRun(d,egBq('peak',fc,q,sr,g));
+ egRun(d,egBq('lp',q0.lp,.8,sr));egRun(d,egBq('lp',q0.lp,.8,sr));
+ // 5) Seviyeyi perdeler ve tipler arasında eşitle (ilk 0,3 sn ortalaması), uçları yumuşat
  let sq=0;const q=Math.min(n,Math.floor(sr*.3));for(let i=0;i<q;i++)sq+=d[i]*d[i];
  const g=.22/(Math.sqrt(sq/q)||1);for(let i=0;i<n;i++)d[i]*=g;
  const at=Math.floor(sr*.002),fo=Math.floor(sr*.08);
@@ -294,19 +310,20 @@ function egData(f){
  if(mx>1)for(let i=0;i<n;i++)d[i]/=mx;
  return d;
 }
-function egBuf(f){
- const key=Math.round(f*20);let b=egCache.get(key);
- if(!b){const d=egData(f);b=(ctx||(ctx=mkCtx())).createBuffer(1,d.length,EG_SR);b.getChannelData(0).set(d);egCache.set(key,b)}
+function egBuf(f,type){
+ type=type||egTypeOf();const key=type+':'+Math.round(f*20);let b=egCache.get(key);
+ if(!b){const d=egData(f,type);b=(ctx||(ctx=mkCtx())).createBuffer(1,d.length,EG_SR);b.getChannelData(0).set(d);egCache.set(key,b)}
  return b;
 }
+function egPrune(type){for(const k of[...egCache.keys()])if(!k.startsWith(type+':'))egCache.delete(k)} // tip değişince eskileri bellekten at
 async function egWarm(ms){
- let t0=performance.now();
- for(const m of new Set(ms)){egBuf(egFold(m));if(performance.now()-t0>40){await new Promise(r=>setTimeout(r));t0=performance.now()}}
+ const ty=egTypeOf();let t0=performance.now();
+ for(const m of new Set(ms)){egBuf(egFold(m),ty);if(performance.now()-t0>40){await new Promise(r=>setTimeout(r));t0=performance.now()}}
 }
 function eguitar(m,len,t,vel,dest){
- const src=ctx.createBufferSource(),g=ctx.createGain(),rel=.14; // elle susturma: akustikten kısa
- src.buffer=egBuf(egFold(m));
- g.gain.setValueAtTime(.5*vel,t);g.gain.setTargetAtTime(0,t+len,rel);
+ const ty=egTypeOf(),q0=EGP[ty],src=ctx.createBufferSource(),g=ctx.createGain(),rel=q0.rel;
+ src.buffer=egBuf(egFold(m),ty);
+ g.gain.setValueAtTime(q0.lvl*vel,t);g.gain.setTargetAtTime(0,t+len,rel);
  src.connect(g);g.connect(dest);src.start(t);src.stop(t+len+rel*7);
 }
 function voice(m,len,t,vel,dest,prof,cs){
@@ -565,7 +582,7 @@ function midiBytes(){
   if(!evs.length)return;
   evs.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
   // GM program numarası (0 tabanlı): Flüt=73, Akustik Piyano=0, Çelik telli gitar=25, Elektrik bas (parmak)=33
-  const d=[...vl(0),0xC0+k,({flute:73,bassflute:73,piano:0,guitar:25,eguitar:27,bass:33})[voiceProfileForLayer(k)]??0];let last=0;
+  const d=[...vl(0),0xC0+k,({flute:73,bassflute:73,piano:0,guitar:25,eguitar:EGP[egTypeOf()].prog,bass:33})[voiceProfileForLayer(k)]??0];let last=0;
   evs.forEach(([t,on,m])=>{d.push(...vl(t-last),(on?0x90:0x80)+k,m,on?90:0);last=t});
   d.push(...vl(0),255,47,0);tracks.push(d);
  });
@@ -637,7 +654,8 @@ function parseSMF(buf){
  // En çok nota çalan kanalın GM programından ses profili çıkar (tanınmazsa null: mevcut seçim korunur)
  let vch=-1;for(const c in chN)if(vch<0||chN[c]>chN[vch])vch=+c;
  const pr=vch>=0?progs[vch]:null,voice=pr==null?null:pr<=7?'piano':(pr>=24&&pr<=25)?'guitar':(pr>=26&&pr<=31)?'eguitar':(pr>=72&&pr<=79)?'flute':null;
- return{voice,ppq:div||480,ts:tsm,ks:ksm,bpm:tempo?60000000/tempo:100,tempos:tmps.filter(x=>x.tv>0).map(x=>({tick:x.tick,bpm:60000000/x.tv})),notes:notes.map(n=>({pitch:n.pitch,ch:n.ch,t:n.t,d:Math.max(0,n.tick-n.t)}))}}
+ const egt=pr===26?'jazz':pr===27||pr===31?'clean':pr===28?'muted':pr===29?'overdrive':pr===30?'distortion':null;
+ return{voice,egt,ppq:div||480,ts:tsm,ks:ksm,bpm:tempo?60000000/tempo:100,tempos:tmps.filter(x=>x.tv>0).map(x=>({tick:x.tick,bpm:60000000/x.tv})),notes:notes.map(n=>({pitch:n.pitch,ch:n.ch,t:n.t,d:Math.max(0,n.tick-n.t)}))}}
 function pitchToDA(pitch){
  const fl=(SPELL!=null?SPELL:KS)<0,pc=((pitch%12)+12)%12,oc=Math.floor(pitch/12)-1;let d=(oc-4)*7+(fl?PC2DIAF:PC2DIA)[pc];
  while(d>18)d-=7;while(d<-16)d+=7; // porte aralığı dışına taşanları oktavla içeri al
@@ -695,7 +713,7 @@ async function importMidiFile(file){
  TS=mts;tsUI();setKS(mk);ksUI();
  const clefOf=a=>{const ds=a.filter(e=>!e.r).map(e=>e.d).sort((x,y)=>x-y);return ds.length&&ds[ds.length>>1]<=-4?'F':'G'}; // ortanca nota Fa3 ve altındaysa Fa (bas) anahtarı
  layers=evs.map((a,i)=>({ev:a,clef:i===0?'G':a.length?clefOf(a):i===1?'F':'G'}));
- if(m.voice)layers[0].voice=m.voice;
+ if(m.voice)layers[0].voice=m.voice;if(m.egt&&m.voice==='eguitar')layers[0].egt=m.egt;
  L=0;ev=layers[0].ev;sel.clear();cur=null;
  const bpm=Math.max(20,Math.min(300,Math.round(m.bpm)));
  $('bpm').value=bpm;$('bv').textContent=bpm;
@@ -1617,7 +1635,7 @@ async function renameSc(id,name){
 async function shareLink(){
  try{
   if(!hasNotes()){$('st').textContent='Bağlantı için önce nota ekle.';return}
-  const data={v:1,ts:TS.slice(),ks:KS,b:+$('bpm').value,t:$('nm').value,l:layers.map(l=>({c:l.clef,e:l.ev,vol:l.vol,voice:l.voice}))},raw=new TextEncoder().encode(JSON.stringify(data));
+  const data={v:1,ts:TS.slice(),ks:KS,b:+$('bpm').value,t:$('nm').value,l:layers.map(l=>({c:l.clef,e:l.ev,vol:l.vol,voice:l.voice,egt:l.egt}))},raw=new TextEncoder().encode(JSON.stringify(data));
   const z=typeof CompressionStream==='function'?'z'+u8b64(await zpipe(raw,CompressionStream)):'r'+u8b64(raw);
   const url=location.href.split('#')[0]+'#p='+z;
   try{history.replaceState(null,'','#p='+z)}catch(e){}
@@ -1635,7 +1653,7 @@ async function loadFromHash(){
   const k=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(+v)||0));
   const cl=e=>{const o={d:k(e.d,-16,18),a:k(e.a,-1,1),u:+e.u};if(e.r)o.r=1;if(e.tie&&!e.r)o.tie=1;if(e.rs)o.rs=1;if(+e.vs>0)o.vs=k(e.vs,1,3);if(e.ve)o.ve=1;if(+e.tp>0)o.tp=k(e.tp,20,300);if(+e.re>1)o.re=k(e.re,2,16);
    if(Array.isArray(e.chord)&&!e.r)o.chord=e.chord.slice(0,8).map(n=>({d:k(n.d,-16,18),a:k(n.a,-1,1)}));return o};
-  const ls=d.l.slice(0,5).map(l=>({ev:(Array.isArray(l.e)?l.e:[]).slice(0,2000).filter(e=>e&&[.25,.5,.75,1,1.5,2,3,4].includes(+e.u)).map(cl),clef:l.c==='F'?'F':'G',vol:l.vol==null?null:k(l.vol,0,150),voice:['piano','guitar','eguitar','stylophone','violin'].includes(l.voice)?l.voice:null}));
+  const ls=d.l.slice(0,5).map(l=>({ev:(Array.isArray(l.e)?l.e:[]).slice(0,2000).filter(e=>e&&[.25,.5,.75,1,1.5,2,3,4].includes(+e.u)).map(cl),clef:l.c==='F'?'F':'G',vol:l.vol==null?null:k(l.vol,0,150),voice:['piano','guitar','eguitar','stylophone','violin'].includes(l.voice)?l.voice:null,egt:typeof l.egt==='string'&&EGP[l.egt]?l.egt:undefined}));
   loadLayers(ls,+d.b||0,String(d.t||''),d.ts,d.ks);
   $('st').textContent='Paylaşılan parça yüklendi.'
  }catch(e){$('st').textContent='Bağlantıdaki parça okunamadı.'}}
@@ -2729,7 +2747,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!$('dlg').hidden)dlgClose();else if(pmOn)exitPM();else if(sel.size)clearSel()}
  else if(e.key===' '&&pmOn&&$('dlg').hidden){e.preventDefault();pmToggle()}
 });
-$('voiceProfile').addEventListener('change',e=>{layers[0].voice=['piano','guitar','eguitar','stylophone','violin'].includes(e.target.value)?e.target.value:'flute';if(!playing){try{beep(72,.6)}catch(err){}}});
+$('egType').addEventListener('change',e=>{const t=EGP[e.target.value]?e.target.value:'crunch';layers[0].egt=t;egPrune(t);if(!playing){try{[52,59,64].forEach((m,i)=>beep(m,.9,i*GUITAR_STRUM,null,3))}catch(err){}}}); // tipi duyur: güç akoru
+$('voiceProfile').addEventListener('change',e=>{layers[0].voice=['piano','guitar','eguitar','stylophone','violin'].includes(e.target.value)?e.target.value:'flute';if(!playing){try{beep(72,.6)}catch(err){}};syncVoiceUI()});
 layerUI();render();initStore();
 
 /* ===== MIDI İÇE AKTARMA (harici kütüphane yok, çevrimdışı çalışır) ===== */
@@ -2926,11 +2945,11 @@ function addEv(e){
 function ensureLayers(src){const a=Array.isArray(src)?src.slice(0,5):[];while(a.length<5){const i=a.length;a.push({ev:[],clef:i===1?'F':'G'})}return a.map((l,i)=>({...l,ev:Array.isArray(l?.ev)?l.ev:[],clef:l?.clef==='F'?'F':'G'}))}
 function commit(){layers[L].ev=ev}
 function stateStr(){commit();return JSON.stringify({l:layers,L,ts:TS,ks:KS})}
-function restore(s){const o=JSON.parse(s),vs=layers.map(l=>l.vol),vo=layers.map(l=>l.voice);layers=ensureLayers(o.l);layers.forEach((l,i)=>{if(vs[i]!=null)l.vol=vs[i];if(vo[i])l.voice=vo[i];else delete l.voice});L=o.L;if(tsOk(o.ts)){TS=o.ts.map(Number);tsUI()}setKS(o.ks);ksUI();ev=layers[L].ev;sel.clear();cur=null}
+function restore(s){const o=JSON.parse(s),vs=layers.map(l=>l.vol),vo=layers.map(l=>l.voice),ve=layers.map(l=>l.egt);layers=ensureLayers(o.l);layers.forEach((l,i)=>{if(vs[i]!=null)l.vol=vs[i];if(vo[i])l.voice=vo[i];else delete l.voice;if(ve[i])l.egt=ve[i];else delete l.egt});L=o.L;if(tsOk(o.ts)){TS=o.ts.map(Number);tsUI()}setKS(o.ks);ksUI();ev=layers[L].ev;sel.clear();cur=null}
 // Geri/ileri al yalnızca partisyonu değiştirir; seçili oktav korunur (anahtar değişmediyse).
 function restoreKeepOct(s){const o=oct,c=layers[L].clef;restore(s);layerUI();if(layers[L].clef===c){oct=o;ui()}}
 function snap(){hist.push(stateStr());while(hist.length>50||(hist.length>1&&hist.reduce((s,x)=>s+x.length,0)>16e6))hist.shift();redo=[]}
-function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const v=layers[0]?.voice;$('voiceProfile').value=v==='piano'||v==='guitar'||v==='eguitar'||v==='stylophone'||v==='violin'?v:'flute'}}
+function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const ew=$('egWrap');if(ew){ew.hidden=L!==0||layers[0]?.voice!=='eguitar';$('egType').value=egTypeOf()}}{const v=layers[0]?.voice;$('voiceProfile').value=v==='piano'||v==='guitar'||v==='eguitar'||v==='stylophone'||v==='violin'?v:'flute'}}
 function layerUI(){
  syncVoiceUI();
  $('lyr').textContent='Katman: '+(L+1)+'/5';
