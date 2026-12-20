@@ -326,9 +326,51 @@ function eguitar(m,len,t,vel,dest){
  g.gain.setValueAtTime(q0.lvl*vel,t);g.gain.setTargetAtTime(0,t+len,rel);
  src.connect(g);g.connect(dest);src.start(t);src.stop(t+len+rel*7);
 }
+// ---- Elektro gitarın yanındaki bas: seçili tipe göre bas gitar (parmak, kırık, distorsiyon, caz, boğuk) ----
+// Kırık tiplerde bas, temiz ve kırık sesin karışımıdır: pes uç ezilmez, vuruş ve tını kırılır.
+// drive/mix: doygunluk miktarı ve kırık yolun payı · a/amax: filtrenin başlangıç açıklığı · e/emin: filtrenin sönerken vardığı yer
+// tl: filtre kapanma hızı · att: atak · sus/tg: ses seviyesinin yerleştiği düzey ve hızı · rel: bırakınca sönme · lvl: seviye
+const EBP={
+ clean:     {drive:0, mix:0,  a:9, amax:3600,e:2.5,emin:260,tl:.22,att:.006,sus:.5, tg:.7, rel:.14,lvl:.36},
+ crunch:    {drive:2, mix:.5, a:10,amax:3800,e:3,  emin:300,tl:.25,att:.006,sus:.5, tg:.8, rel:.14,lvl:.34},
+ overdrive: {drive:4, mix:.6, a:10,amax:3800,e:3.2,emin:320,tl:.3, att:.006,sus:.55,tg:.9, rel:.14,lvl:.32},
+ distortion:{drive:9, mix:.65,a:11,amax:4200,e:3.5,emin:360,tl:.4, att:.005,sus:.65,tg:1.2,rel:.12,lvl:.28},
+ fuzz:      {drive:20,mix:.8, a:8, amax:3000,e:3,  emin:300,tl:.5, att:.005,sus:.8, tg:2,  rel:.10,lvl:.25},
+ jazz:      {drive:0, mix:0,  a:5, amax:1800,e:1.8,emin:180,tl:.3, att:.012,sus:.45,tg:.6, rel:.18,lvl:.40},
+ muted:     {drive:1.5,mix:.3,a:4, amax:1500,e:2,  emin:200,tl:.1, att:.005,sus:.15,tg:.12,rel:.05,lvl:.42}
+};
+const ebCv={};
+function ebCurve(d){
+ if(ebCv[d])return ebCv[d];
+ const n=2049,c=new Float32Array(n),bi=d>8?.12:.05,nm=Math.tanh(d+bi)-Math.tanh(bi)||1;
+ for(let i=0;i<n;i++){const x=i/1024-1;c[i]=(Math.tanh(d*x+bi)-Math.tanh(bi))/nm}
+ return ebCv[d]=c;
+}
+function ebass(m,len,t,vel,dest){
+ const q=EBP[egTypeOf()]||EBP.clean;
+ let f=freq(m);while(f<41)f*=2;
+ const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),out=ctx.createGain();
+ const lowComp=Math.min(1.5,Math.max(1,Math.pow(110/Math.max(40,f),.35)));
+ const pk=Math.min(.72,q.lvl*vel*lowComp),end=t+len+q.rel*7;
+ o.setPeriodicWave(getWave('bass'));o.frequency.value=f;
+ lp.type='lowpass';lp.Q.value=.7;
+ lp.frequency.setValueAtTime(Math.min(q.amax,f*q.a),t);
+ lp.frequency.setTargetAtTime(Math.max(f*q.e,q.emin),t+.01,q.tl);
+ out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(pk,t+q.att);
+ out.gain.setTargetAtTime(pk*q.sus,t+q.att,q.tg);out.gain.setTargetAtTime(0,t+len,q.rel);
+ o.connect(lp);
+ if(q.mix>0){
+  const dry=ctx.createGain(),wet=ctx.createGain(),sh=ctx.createWaveShaper(),cab=ctx.createBiquadFilter();
+  dry.gain.value=1-q.mix;wet.gain.value=q.mix;sh.curve=ebCurve(q.drive);sh.oversample='2x';
+  cab.type='lowpass';cab.frequency.value=3200;cab.Q.value=.7; // bas dolabı: kırık yolun cızırtısını alır
+  lp.connect(dry);dry.connect(out);lp.connect(sh);sh.connect(cab);cab.connect(wet);wet.connect(out);
+ }else lp.connect(out);
+ out.connect(dest);o.start(t);o.stop(end);
+}
 function voice(m,len,t,vel,dest,prof,cs){
  // cs: aynı anda çalan nota sayısı. Gitar akorunda her sesin payı 1/√cs: toplam seviye sabit kalır, bus sıkıştırıcısı pompalamaz.
  if(prof==='guitar'||prof==='bass')return pluck(m,len,t,prof==='guitar'&&cs>1?vel/Math.sqrt(cs):vel,dest,prof==='bass');
+ if(prof==='ebass')return ebass(m,len,t,vel,dest);
  if(prof==='eguitar')return eguitar(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
  if(prof==='bassflute')return bassFlute(m,len,t,vel,dest);
  if(prof==='stylophone')return stylophone(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
@@ -375,7 +417,7 @@ function voiceProfileForLayer(k){
  const layer=layers[k];
  // Fa anahtarlı ikinci katman: ayrı bir bas enstrümanı değil,
  // aynı piyano tınısı; peslik yalnızca notanın MIDI frekansından gelir.
- if(k===1&&layer?.clef==='F'){const v=layers[0]?.voice;return v==='guitar'||v==='eguitar'?'bass':v==='piano'?'piano':v==='stylophone'?'stylophone':v==='violin'?'violin':'bassflute'} // flüt melodisinde bas katman: bas flüt (piyano değil)
+ if(k===1&&layer?.clef==='F'){const v=layers[0]?.voice;return v==='eguitar'?'ebass':v==='guitar'?'bass':v==='piano'?'piano':v==='stylophone'?'stylophone':v==='violin'?'violin':'bassflute'} // flüt melodisinde bas katman: bas flüt (piyano değil)
  return layer?.voice||(k===1?layers[0]?.voice:null)||'flute';
 }
 function beep(m,len,w=0,k,cs){
@@ -582,7 +624,7 @@ function midiBytes(){
   if(!evs.length)return;
   evs.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
   // GM program numarası (0 tabanlı): Flüt=73, Akustik Piyano=0, Çelik telli gitar=25, Elektrik bas (parmak)=33
-  const d=[...vl(0),0xC0+k,({flute:73,bassflute:73,piano:0,guitar:25,eguitar:EGP[egTypeOf()].prog,bass:33})[voiceProfileForLayer(k)]??0];let last=0;
+  const d=[...vl(0),0xC0+k,({flute:73,bassflute:73,piano:0,guitar:25,eguitar:EGP[egTypeOf()].prog,bass:33,ebass:({muted:34})[egTypeOf()]??33})[voiceProfileForLayer(k)]??0];let last=0;
   evs.forEach(([t,on,m])=>{d.push(...vl(t-last),(on?0x90:0x80)+k,m,on?90:0);last=t});
   d.push(...vl(0),255,47,0);tracks.push(d);
  });
@@ -2953,7 +2995,7 @@ function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const ew
 function layerUI(){
  syncVoiceUI();
  $('lyr').textContent='Katman: '+(L+1)+'/5';
- $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas'+(L===1?({bass:' · Bas gitar',piano:' · Bas piyano',bassflute:' · Bas flüt',stylophone:' · Bas stylophone',violin:' · Bas keman'})[voiceProfileForLayer(1)]||'':'')+')':'Sol');
+ $('clf').textContent='Anahtar: '+(layers[L].clef==='F'?'Fa (bas'+(L===1?({bass:' · Bas gitar',ebass:' · Bas gitar',piano:' · Bas piyano',bassflute:' · Bas flüt',stylophone:' · Bas stylophone',violin:' · Bas keman'})[voiceProfileForLayer(1)]||'':'')+')':'Sol');
  {const v=layers[L].vol??100;$('vol').value=v;$('vv').textContent='%'+v;$('vt').textContent='Ses seviyesi (Katman '+(L+1)+')';[50,75,100].forEach(n=>$('vol'+n).setAttribute('aria-pressed',String(v===n)))}
  oct=layers[L].clef==='F'?3:4;ui();
 }
