@@ -372,6 +372,7 @@ function voice(m,len,t,vel,dest,prof,cs){
  if(prof==='guitar'||prof==='bass')return pluck(m,len,t,prof==='guitar'&&cs>1?vel/Math.sqrt(cs):vel,dest,prof==='bass');
  if(prof==='ebass')return ebass(m,len,t,vel,dest);
  if(prof==='eguitar')return eguitar(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
+ if(prof==='recorder')return recorder(m,len,t,vel,dest);
  if(prof==='bassflute')return bassFlute(m,len,t,vel,dest);
  if(prof==='stylophone')return stylophone(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
  if(prof==='violin')return violin(m,len,t,cs>1?vel/Math.sqrt(cs):vel,dest);
@@ -413,12 +414,35 @@ function voice(m,len,t,vel,dest,prof,cs){
   src.start(t);src.stop(t+.2);
  }
 }
+function recorder(m,len,t,vel,dest){
+ // Blok flüt: yan flütten daha saf ve düz tını; hızlı "tü" atağı, vibratosuz.
+ let f=freq(m);while(f<261)f*=2;
+ const pk=.5*vel*.25,att=.018,rel=.06,end=t+len+rel*7;
+ const out=ctx.createGain(),o=ctx.createOscillator();
+ out.gain.setValueAtTime(0,t);
+ out.gain.linearRampToValueAtTime(pk,t+att);
+ out.gain.setTargetAtTime(pk*.93,t+att,.4);
+ out.gain.setTargetAtTime(0,t+len,rel);
+ out.connect(dest);
+ o.setPeriodicWave(getWave('recorder'));
+ o.frequency.setValueAtTime(f*.988,t);o.frequency.setTargetAtTime(f,t,.012); // üflemenin ilk anında hafif pes giriş
+ o.connect(out);o.start(t);o.stop(end);
+ const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain(); // dil vuruşu
+ src.buffer=getNoise();
+ bp.type='bandpass';bp.frequency.value=Math.min(6000,f*3);bp.Q.value=3;
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(.07*vel,t+.006);
+ g.gain.setTargetAtTime(0,t+.01,.018);
+ src.connect(bp);bp.connect(g);g.connect(dest);
+ src.start(t);src.stop(t+.1);
+}
 function voiceProfileForLayer(k){
  const layer=layers[k];
  // Fa anahtarlı ikinci katman: ayrı bir bas enstrümanı değil,
  // aynı piyano tınısı; peslik yalnızca notanın MIDI frekansından gelir.
  if(k===1&&layer?.clef==='F'){const v=layers[0]?.voice;return v==='eguitar'?'ebass':v==='guitar'?'bass':v==='piano'?'piano':v==='stylophone'?'stylophone':v==='violin'?'violin':'bassflute'} // flüt melodisinde bas katman: bas flüt (piyano değil)
- return layer?.voice||(k===1?layers[0]?.voice:null)||'flute';
+ const p=layer?.voice||(k===1?layers[0]?.voice:null)||'flute';
+ return p==='flute'&&k<2&&layers[0]?.flt==='recorder'?'recorder':p;
 }
 function beep(m,len,w=0,k,cs){
  const dest=(k!=null&&lgs[k])||outNode||getBus();
@@ -624,7 +648,7 @@ function midiBytes(){
   if(!evs.length)return;
   evs.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
   // GM program numarası (0 tabanlı): Flüt=73, Akustik Piyano=0, Çelik telli gitar=25, Elektrik bas (parmak)=33
-  const d=[...vl(0),0xC0+k,({flute:73,bassflute:73,piano:0,guitar:25,eguitar:EGP[egTypeOf()].prog,bass:33,ebass:({muted:34})[egTypeOf()]??33})[voiceProfileForLayer(k)]??0];let last=0;
+  const d=[...vl(0),0xC0+k,({flute:73,recorder:74,bassflute:73,piano:0,guitar:25,eguitar:EGP[egTypeOf()].prog,bass:33,ebass:({muted:34})[egTypeOf()]??33})[voiceProfileForLayer(k)]??0];let last=0;
   evs.forEach(([t,on,m])=>{d.push(...vl(t-last),(on?0x90:0x80)+k,m,on?90:0);last=t});
   d.push(...vl(0),255,47,0);tracks.push(d);
  });
@@ -697,7 +721,7 @@ function parseSMF(buf){
  let vch=-1;for(const c in chN)if(vch<0||chN[c]>chN[vch])vch=+c;
  const pr=vch>=0?progs[vch]:null,voice=pr==null?null:pr<=7?'piano':(pr>=24&&pr<=25)?'guitar':(pr>=26&&pr<=31)?'eguitar':(pr>=72&&pr<=79)?'flute':null;
  const egt=pr===26?'jazz':pr===27||pr===31?'clean':pr===28?'muted':pr===29?'overdrive':pr===30?'distortion':null;
- return{voice,egt,ppq:div||480,ts:tsm,ks:ksm,bpm:tempo?60000000/tempo:100,tempos:tmps.filter(x=>x.tv>0).map(x=>({tick:x.tick,bpm:60000000/x.tv})),notes:notes.map(n=>({pitch:n.pitch,ch:n.ch,t:n.t,d:Math.max(0,n.tick-n.t)}))}}
+ return{voice,egt,flt:pr===74?'recorder':null,ppq:div||480,ts:tsm,ks:ksm,bpm:tempo?60000000/tempo:100,tempos:tmps.filter(x=>x.tv>0).map(x=>({tick:x.tick,bpm:60000000/x.tv})),notes:notes.map(n=>({pitch:n.pitch,ch:n.ch,t:n.t,d:Math.max(0,n.tick-n.t)}))}}
 function pitchToDA(pitch){
  const fl=(SPELL!=null?SPELL:KS)<0,pc=((pitch%12)+12)%12,oc=Math.floor(pitch/12)-1;let d=(oc-4)*7+(fl?PC2DIAF:PC2DIA)[pc];
  while(d>18)d-=7;while(d<-16)d+=7; // porte aralığı dışına taşanları oktavla içeri al
@@ -755,7 +779,7 @@ async function importMidiFile(file){
  TS=mts;tsUI();setKS(mk);ksUI();
  const clefOf=a=>{const ds=a.filter(e=>!e.r).map(e=>e.d).sort((x,y)=>x-y);return ds.length&&ds[ds.length>>1]<=-4?'F':'G'}; // ortanca nota Fa3 ve altındaysa Fa (bas) anahtarı
  layers=evs.map((a,i)=>({ev:a,clef:i===0?'G':a.length?clefOf(a):i===1?'F':'G'}));
- if(m.voice)layers[0].voice=m.voice;if(m.egt&&m.voice==='eguitar')layers[0].egt=m.egt;
+ if(m.voice)layers[0].voice=m.voice;if(m.egt&&m.voice==='eguitar')layers[0].egt=m.egt;if(m.flt)layers[0].flt=m.flt;
  L=0;ev=layers[0].ev;sel.clear();cur=null;
  const bpm=Math.max(20,Math.min(300,Math.round(m.bpm)));
  $('bpm').value=bpm;$('bv').textContent=bpm;
@@ -1677,7 +1701,7 @@ async function renameSc(id,name){
 async function shareLink(){
  try{
   if(!hasNotes()){$('st').textContent='Bağlantı için önce nota ekle.';return}
-  const data={v:1,ts:TS.slice(),ks:KS,b:+$('bpm').value,t:$('nm').value,l:layers.map(l=>({c:l.clef,e:l.ev,vol:l.vol,voice:l.voice,egt:l.egt}))},raw=new TextEncoder().encode(JSON.stringify(data));
+  const data={v:1,ts:TS.slice(),ks:KS,b:+$('bpm').value,t:$('nm').value,l:layers.map(l=>({c:l.clef,e:l.ev,vol:l.vol,voice:l.voice,egt:l.egt,flt:l.flt}))},raw=new TextEncoder().encode(JSON.stringify(data));
   const z=typeof CompressionStream==='function'?'z'+u8b64(await zpipe(raw,CompressionStream)):'r'+u8b64(raw);
   const url=location.href.split('#')[0]+'#p='+z;
   try{history.replaceState(null,'','#p='+z)}catch(e){}
@@ -1695,7 +1719,7 @@ async function loadFromHash(){
   const k=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(+v)||0));
   const cl=e=>{const o={d:k(e.d,-16,18),a:k(e.a,-1,1),u:+e.u};if(e.r)o.r=1;if(e.tie&&!e.r)o.tie=1;if(e.rs)o.rs=1;if(+e.vs>0)o.vs=k(e.vs,1,3);if(e.ve)o.ve=1;if(+e.tp>0)o.tp=k(e.tp,20,300);if(+e.re>1)o.re=k(e.re,2,16);
    if(Array.isArray(e.chord)&&!e.r)o.chord=e.chord.slice(0,8).map(n=>({d:k(n.d,-16,18),a:k(n.a,-1,1)}));return o};
-  const ls=d.l.slice(0,5).map(l=>({ev:(Array.isArray(l.e)?l.e:[]).slice(0,2000).filter(e=>e&&[.25,.5,.75,1,1.5,2,3,4].includes(+e.u)).map(cl),clef:l.c==='F'?'F':'G',vol:l.vol==null?null:k(l.vol,0,150),voice:['piano','guitar','eguitar','stylophone','violin'].includes(l.voice)?l.voice:null,egt:typeof l.egt==='string'&&EGP[l.egt]?l.egt:undefined}));
+  const ls=d.l.slice(0,5).map(l=>({ev:(Array.isArray(l.e)?l.e:[]).slice(0,2000).filter(e=>e&&[.25,.5,.75,1,1.5,2,3,4].includes(+e.u)).map(cl),clef:l.c==='F'?'F':'G',vol:l.vol==null?null:k(l.vol,0,150),voice:['piano','guitar','eguitar','stylophone','violin'].includes(l.voice)?l.voice:null,egt:typeof l.egt==='string'&&EGP[l.egt]?l.egt:undefined,flt:l.flt==='recorder'?'recorder':undefined}));
   loadLayers(ls,+d.b||0,String(d.t||''),d.ts,d.ks);
   $('st').textContent='Paylaşılan parça yüklendi.'
  }catch(e){$('st').textContent='Bağlantıdaki parça okunamadı.'}}
@@ -2419,7 +2443,7 @@ let bus=null;
 
 
 
-const HARMONICS={flute:[1,.22,.09,.035,.012,.004],bass:[.7,1,.9,.6,.4,.25,.15,.08],bassflute:[1,.30,.08,.03,.012]},waves={};
+const HARMONICS={recorder:[1,.05,.16,.012,.035],flute:[1,.22,.09,.035,.012,.004],bass:[.7,1,.9,.6,.4,.25,.15,.08],bassflute:[1,.30,.08,.03,.012]},waves={};
 
 let noiseBuf=null,mNode=null;
 
@@ -2790,6 +2814,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key===' '&&pmOn&&$('dlg').hidden){e.preventDefault();pmToggle()}
 });
 $('egType').addEventListener('change',e=>{const t=EGP[e.target.value]?e.target.value:'crunch';layers[0].egt=t;egPrune(t);if(!playing){try{[52,59,64].forEach((m,i)=>beep(m,.9,i*GUITAR_STRUM,null,3))}catch(err){}}}); // tipi duyur: güç akoru
+$('flType').addEventListener('change',e=>{if(e.target.value==='recorder')layers[0].flt='recorder';else delete layers[0].flt;if(!playing){try{beep(72,.6)}catch(err){}}});
 $('voiceProfile').addEventListener('change',e=>{layers[0].voice=['piano','guitar','eguitar','stylophone','violin'].includes(e.target.value)?e.target.value:'flute';if(!playing){try{beep(72,.6)}catch(err){}};syncVoiceUI()});
 layerUI();render();initStore();
 
@@ -2987,11 +3012,11 @@ function addEv(e){
 function ensureLayers(src){const a=Array.isArray(src)?src.slice(0,5):[];while(a.length<5){const i=a.length;a.push({ev:[],clef:i===1?'F':'G'})}return a.map((l,i)=>({...l,ev:Array.isArray(l?.ev)?l.ev:[],clef:l?.clef==='F'?'F':'G'}))}
 function commit(){layers[L].ev=ev}
 function stateStr(){commit();return JSON.stringify({l:layers,L,ts:TS,ks:KS})}
-function restore(s){const o=JSON.parse(s),vs=layers.map(l=>l.vol),vo=layers.map(l=>l.voice),ve=layers.map(l=>l.egt);layers=ensureLayers(o.l);layers.forEach((l,i)=>{if(vs[i]!=null)l.vol=vs[i];if(vo[i])l.voice=vo[i];else delete l.voice;if(ve[i])l.egt=ve[i];else delete l.egt});L=o.L;if(tsOk(o.ts)){TS=o.ts.map(Number);tsUI()}setKS(o.ks);ksUI();ev=layers[L].ev;sel.clear();cur=null}
+function restore(s){const o=JSON.parse(s),vs=layers.map(l=>l.vol),vo=layers.map(l=>l.voice),ve=layers.map(l=>l.egt),vf=layers.map(l=>l.flt);layers=ensureLayers(o.l);layers.forEach((l,i)=>{if(vs[i]!=null)l.vol=vs[i];if(vo[i])l.voice=vo[i];else delete l.voice;if(ve[i])l.egt=ve[i];else delete l.egt;if(vf[i])l.flt=vf[i];else delete l.flt});L=o.L;if(tsOk(o.ts)){TS=o.ts.map(Number);tsUI()}setKS(o.ks);ksUI();ev=layers[L].ev;sel.clear();cur=null}
 // Geri/ileri al yalnızca partisyonu değiştirir; seçili oktav korunur (anahtar değişmediyse).
 function restoreKeepOct(s){const o=oct,c=layers[L].clef;restore(s);layerUI();if(layers[L].clef===c){oct=o;ui()}}
 function snap(){hist.push(stateStr());while(hist.length>50||(hist.length>1&&hist.reduce((s,x)=>s+x.length,0)>16e6))hist.shift();redo=[]}
-function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const ew=$('egWrap');if(ew){ew.hidden=L!==0||layers[0]?.voice!=='eguitar';$('egType').value=egTypeOf()}}{const v=layers[0]?.voice;$('voiceProfile').value=v==='piano'||v==='guitar'||v==='eguitar'||v==='stylophone'||v==='violin'?v:'flute'}}
+function syncVoiceUI(){const w=$('vpWrap');if(!w)return;w.hidden=L!==0;{const ew=$('egWrap');if(ew){ew.hidden=L!==0||layers[0]?.voice!=='eguitar';$('egType').value=egTypeOf()}}{const fw=$('flWrap');if(fw){const v=layers[0]?.voice;fw.hidden=L!==0||(!!v&&v!=='flute');$('flType').value=layers[0]?.flt==='recorder'?'recorder':'transverse'}}{const v=layers[0]?.voice;$('voiceProfile').value=v==='piano'||v==='guitar'||v==='eguitar'||v==='stylophone'||v==='violin'?v:'flute'}}
 function layerUI(){
  syncVoiceUI();
  $('lyr').textContent='Katman: '+(L+1)+'/5';
